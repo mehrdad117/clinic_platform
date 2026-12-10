@@ -199,6 +199,11 @@ class Clinic_Platform_Service_Catalog {
 		$limit = absint( $atts['limit'] );
 		$limit = ( $limit < 1 ) ? 12 : min( 48, $limit );
 
+		if ( ! wp_style_is( 'clinic-platform', 'registered' ) ) {
+			wp_register_style( 'clinic-platform', CLINIC_PLATFORM_URL . 'public/css/frontend.css', array(), CLINIC_PLATFORM_VERSION );
+		}
+		wp_enqueue_style( 'clinic-platform' );
+
 		$query = new WP_Query(
 			array(
 				'post_type'           => self::POST_TYPE,
@@ -220,8 +225,6 @@ class Clinic_Platform_Service_Catalog {
 		if ( ! $query->have_posts() ) {
 			return '<section class="clinic-services" dir="' . ( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
 		}
-
-		wp_enqueue_style( 'clinic-platform' );
 
 		ob_start();
 		?>
