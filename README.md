@@ -57,7 +57,7 @@ To limit the number of cards:
 [clinic_services limit="6"]
 ```
 
-Only published service descriptions are displayed. The shortcode does not display draft or private services. Public cards display the assigned specialty and delivery modes; condition and intervention metadata remain available for catalog organization and future filtering.
+Only published service descriptions are displayed. The shortcode does not display draft or private services. Public cards display all assigned classification metadata: specialties, relevant conditions or populations, interventions, and delivery modes. Each group is omitted when no terms are assigned.
 
 ## Important boundaries
 
