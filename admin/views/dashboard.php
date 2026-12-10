@@ -18,7 +18,10 @@ if ( ! isset( $page_title, $intro, $is_overview, $sections, $dashboard_url ) || 
 }
 
 // UI language is a presentation preference only; it does not change site settings.
-$ui_lang = isset( $_GET['clinic_lang'] ) ? sanitize_key( wp_unslash( $_GET['clinic_lang'] ) ) : ( is_rtl() ? 'fa' : 'en' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Presentation preference only; no data is saved.
+$ui_lang = ( isset( $_GET['clinic_lang'] ) && is_string( $_GET['clinic_lang'] ) )
+	? sanitize_key( wp_unslash( $_GET['clinic_lang'] ) )
+	: ( is_rtl() ? 'fa' : 'en' );
 if ( ! in_array( $ui_lang, array( 'fa', 'en' ), true ) ) {
 	$ui_lang = 'en';
 }
