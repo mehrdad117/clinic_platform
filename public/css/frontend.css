@@ -118,11 +118,46 @@
 .clinic-services__body {
 	padding: 1.15rem;
 }
-.clinic-services__area {
-	margin: 0 0 .45rem;
-	color: #287d78;
-	font-size: .78rem;
+.clinic-services__metadata {
+	display: grid;
+	gap: .8rem;
+	margin-top: 1rem;
+}
+.clinic-services__meta-group {
+	min-width: 0;
+}
+.clinic-services__meta-label {
+	display: block;
+	margin-bottom: .35rem;
+	color: #64757a;
+	font-size: .72rem;
 	font-weight: 700;
+}
+.clinic-services__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.clinic-services__tags li {
+	max-width: 100%;
+	padding: .3rem .6rem;
+	border-radius: 999px;
+	background: #edf5f3;
+	color: #376c67;
+	font-size: .75rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.clinic-services__meta-group--condition .clinic-services__tags li {
+	background: #f1f3f8;
+	color: #53647d;
+}
+.clinic-services__meta-group--intervention .clinic-services__tags li {
+	background: #f5f0f8;
+	color: #70577d;
 }
 .clinic-services__name {
 	margin: 0 0 .6rem;
@@ -141,21 +176,6 @@
 	color: #64757a;
 	font-size: .92rem;
 	line-height: 1.8;
-}
-.clinic-services__modes {
-	display: flex;
-	flex-wrap: wrap;
-	gap: .4rem;
-	margin: 1rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-.clinic-services__modes li {
-	padding: .3rem .6rem;
-	border-radius: 999px;
-	background: #edf5f3;
-	color: #376c67;
-	font-size: .75rem;
 }
 .clinic-services__empty {
 	padding: 1.25rem;
