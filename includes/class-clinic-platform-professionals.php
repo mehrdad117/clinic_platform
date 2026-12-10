@@ -57,10 +57,10 @@ class Clinic_Platform_Professionals {
 			'all_items'          => __( 'All Professionals', 'clinic-platform' ),
 		);
 
+		// Map primitive capabilities to administrators. Let WordPress generate
+		// the object-level meta capabilities (edit_post, read_post, delete_post)
+		// so map_meta_cap can resolve them correctly for each professional.
 		$capabilities = array(
-			'edit_post'              => Clinic_Platform::CAPABILITY,
-			'read_post'              => Clinic_Platform::CAPABILITY,
-			'delete_post'            => Clinic_Platform::CAPABILITY,
 			'edit_posts'             => Clinic_Platform::CAPABILITY,
 			'edit_others_posts'      => Clinic_Platform::CAPABILITY,
 			'publish_posts'          => Clinic_Platform::CAPABILITY,
