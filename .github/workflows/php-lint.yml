@@ -1,0 +1,30 @@
+name: PHP syntax
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feature/admin-dashboard-v1
+
+jobs:
+  php-lint:
+    name: PHP ${{ matrix.php-version }} syntax check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['7.4', '8.3']
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+      - name: Lint every PHP file
+        run: |
+          set -eu
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -r -n1 php -l
