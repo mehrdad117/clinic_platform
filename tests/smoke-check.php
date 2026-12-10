@@ -86,8 +86,8 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
-	false !== strpos( $dashboard, "esc_attr( $is_fa ? 'is-fa' : 'is-en' )" )
-		&& false !== strpos( $dashboard, "esc_attr( $is_fa ? 'rtl' : 'ltr' )" ),
+	false !== strpos( $dashboard, 'esc_attr( $is_fa ? \'is-fa\' : \'is-en\' )' )
+		&& false !== strpos( $dashboard, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' ),
 	'Admin dashboard wrapper classes and direction are escaped as HTML attributes.'
 );
 
