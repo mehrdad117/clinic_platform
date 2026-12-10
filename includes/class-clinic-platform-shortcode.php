@@ -31,7 +31,7 @@ class Clinic_Platform_Shortcode {
 	 * Registers and enqueues the frontend stylesheet.
 	 *
 	 * Enqueue during wp_enqueue_scripts so WordPress prints the stylesheet in the
- * document head before shortcode content is rendered.
+	 * document head before shortcode content is rendered.
 	 *
 	 * @return void
 	 */
@@ -42,6 +42,7 @@ class Clinic_Platform_Shortcode {
 			array(),
 			CLINIC_PLATFORM_VERSION
 		);
+		wp_enqueue_style( 'clinic-platform' );
 	}
 
 	/**
@@ -59,12 +60,6 @@ class Clinic_Platform_Shortcode {
 		}
 
 		shortcode_atts( array(), $atts, self::TAG );
-
-		if ( ! wp_style_is( 'clinic-platform', 'registered' ) ) {
-			$this->register_assets();
-		}
-
-		wp_enqueue_style( 'clinic-platform' );
 
 		$areas    = array();
 		$title_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'clinic-platform-title-' ) : 'clinic-platform-title';
