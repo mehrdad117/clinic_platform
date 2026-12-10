@@ -172,3 +172,10 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Visible keyboard focus for public service links. */
+.clinic-services__name a:focus-visible {
+	outline: 3px solid #287d78;
+	outline-offset: 3px;
+	border-radius: 2px;
+}
