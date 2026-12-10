@@ -64,7 +64,12 @@ class Clinic_Platform_Admin {
 			)
 		);
 
-		foreach ( Clinic_Platform_Modules::all() as $module ) {
+		foreach ( Clinic_Platform_Modules::all() as $module_id => $module ) {
+			if ( 'services' === $module_id ) {
+				// The service catalog registers its own submenu under this parent.
+				continue;
+			}
+
 			$this->remember_hook(
 				add_submenu_page(
 					Clinic_Platform::MENU_SLUG,
@@ -145,12 +150,14 @@ class Clinic_Platform_Admin {
 				'label'      => $module['label'],
 				'summary'    => $module['summary'],
 				'admin_note' => $module['admin_note'],
-				'url'        => add_query_arg(
-					array(
-						'page' => $module['menu_slug'],
+				'url'        => ( 'services' === $module_id )
+					? admin_url( 'edit.php?post_type=clinic_service' )
+					: add_query_arg(
+						array(
+							'page' => $module['menu_slug'],
+						),
+						admin_url( 'admin.php' )
 					),
-					admin_url( 'admin.php' )
-				),
 			);
 		}
 
