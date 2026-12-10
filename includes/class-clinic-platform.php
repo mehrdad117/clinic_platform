@@ -56,6 +56,7 @@ final class Clinic_Platform {
 
 		new Clinic_Platform_Admin();
 		new Clinic_Platform_Shortcode();
+		new Clinic_Platform_Professionals();
 		new Clinic_Platform_Service_Catalog();
 
 		/**
@@ -77,6 +78,7 @@ final class Clinic_Platform {
 		$files = array(
 			'includes/class-clinic-platform-modules.php',
 			'includes/class-clinic-platform-service-catalog.php',
+			'includes/class-clinic-platform-professionals.php',
 			'includes/class-clinic-platform-admin.php',
 			'includes/class-clinic-platform-shortcode.php',
 		);
