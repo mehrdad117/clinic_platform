@@ -233,7 +233,7 @@ class Clinic_Platform_Service_Catalog {
 		$empty = $is_fa ? 'خدمات در حال آماده‌سازی هستند.' : __( 'Services are being prepared. Please check back soon.', 'clinic-platform' );
 
 		if ( ! $query->have_posts() ) {
-			return '<section class="clinic-services" dir="' . ( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
+			return '<section class="clinic-services" dir="' . esc_attr( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
 		}
 
 		ob_start();
