@@ -18,7 +18,7 @@ function clinic_platform_assert( $condition, $message ) {
 	echo "PASS: " . $message . PHP_EOL;
 }
 
-$admin_path   = $root . '/includes/class-clinic-platform-admin.php';
+$admin_path    = $root . '/includes/class-clinic-platform-admin.php';
 $catalog_path  = $root . '/includes/class-clinic-platform-service-catalog.php';
 $shortcode_path = $root . '/includes/class-clinic-platform-shortcode.php';
 $dashboard_path = $root . '/admin/views/dashboard.php';
@@ -44,8 +44,34 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
+	false !== strpos( $admin, 'SPECIALTY_TAXONOMY' )
+		&& false !== strpos( $admin, 'CONDITION_TAXONOMY' )
+		&& false !== strpos( $admin, 'INTERVENTION_TAXONOMY' ),
+	'Admin styles cover specialty, condition, and intervention taxonomy screens.'
+);
+
+clinic_platform_assert(
 	false !== strpos( $catalog, "'page-attributes'" ),
 	'Service editors support manual menu ordering.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $catalog, "const SPECIALTY_TAXONOMY = 'clinic_service_specialty'" )
+		&& false !== strpos( $catalog, "const CONDITION_TAXONOMY = 'clinic_service_condition'" )
+		&& false !== strpos( $catalog, "const INTERVENTION_TAXONOMY = 'clinic_service_intervention'" ),
+	'Specialty, condition, and intervention use separate taxonomy keys.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $catalog, 'self::SPECIALTY_TAXONOMY => array(' )
+		&& false !== strpos( $catalog, 'self::CONDITION_TAXONOMY => array(' )
+		&& false !== strpos( $catalog, 'self::INTERVENTION_TAXONOMY => array(' ),
+	'All three classification taxonomies are registered.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $catalog, "'hierarchical'      => true" ),
+	'Classification taxonomies support parent and child terms.'
 );
 
 clinic_platform_assert(
