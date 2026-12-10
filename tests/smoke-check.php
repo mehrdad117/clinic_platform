@@ -96,6 +96,19 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
+	false !== strpos( $catalog, 'get_the_terms( get_the_ID(), self::CONDITION_TAXONOMY )' )
+		&& false !== strpos( $catalog, 'get_the_terms( get_the_ID(), self::INTERVENTION_TAXONOMY )' ),
+	'Public service cards retrieve condition and intervention classifications.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $catalog, 'clinic-services__metadata' )
+		&& false !== strpos( $catalog, 'clinic-services__meta-label' )
+		&& false !== strpos( $catalog, 'esc_html( $term->name )' ),
+	'Public service metadata is rendered with escaped term names and accessible labels.'
+);
+
+clinic_platform_assert(
 	false !== strpos( $shortcode, "add_action( 'wp_enqueue_scripts'" )
 		&& false !== strpos( $shortcode, "wp_enqueue_style( 'clinic-platform' );" ),
 	'Frontend CSS is enqueued during wp_enqueue_scripts, before the document head is printed.'
