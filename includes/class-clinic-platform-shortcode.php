@@ -23,7 +23,7 @@ class Clinic_Platform_Shortcode {
 	 * Registers the shortcode and its stylesheet.
 	 */
 	public function __construct() {
-		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( self::TAG, array( $this, 'render' ) );
 	}
 
@@ -35,7 +35,7 @@ class Clinic_Platform_Shortcode {
 	 *
 	 * @return void
 	 */
-	public function register_assets() {
+	public function enqueue_assets() {
 		wp_register_style(
 			'clinic-platform',
 			CLINIC_PLATFORM_URL . 'public/css/frontend.css',
