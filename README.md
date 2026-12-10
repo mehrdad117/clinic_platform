@@ -1,1 +1,53 @@
-# clinic_platform
+# Clinic Platform
+
+A WordPress foundation for a multidisciplinary, hybrid clinic. The current release includes an administrative dashboard and a public-facing service catalog.
+
+## Requirements
+
+- WordPress 6.2 or newer
+- PHP 7.4 or newer
+
+## Current scope
+
+- Bilingual-ready admin dashboard (Persian/English presentation toggle).
+- Service catalog managed as a dedicated WordPress content type.
+- Service classification by **Service Area** and **Delivery Mode**.
+- Public service listing shortcode: `[clinic_services]` (optional `limit` attribute, maximum 48).
+- Existing `[clinic_platform]` placeholder shortcode.
+- No patient records, clinical notes, appointments, billing records, or other sensitive clinical data are created or stored.
+
+## Managing services
+
+In WordPress Admin, open **Clinic Platform → Services**.
+
+For each service:
+1. Add a title and public description.
+2. Add a concise excerpt for the service card.
+3. Assign one or more Service Areas.
+4. Assign one or more Delivery Modes (for example: Online, In person, or Hybrid).
+5. Optionally add a featured image.
+6. Publish only after the public wording has been reviewed.
+
+Service Area and Delivery Mode terms are managed from the service editor or their taxonomy screens. No categories or prices are pre-populated; the clinic should define these deliberately.
+
+## Displaying the public catalog
+
+Create or edit a WordPress page and add:
+
+```text
+[clinic_services]
+```
+
+To limit the number of cards:
+
+```text
+[clinic_services limit="6"]
+```
+
+Only published service descriptions are displayed. The shortcode does not display draft or private services.
+
+## Important boundaries
+
+This is an early platform foundation, not a production-ready clinical record system. Do not enter real patient information, clinical notes, assessment results, or treatment details. Authentication roles, consent, privacy, retention, audit logging, backups, and applicable legal requirements must be designed and reviewed before patient-facing accounts or clinical records are introduced.
+
+Multilingual service content should be implemented with a deliberate translation workflow (for example, a compatible multilingual WordPress plugin) before publishing both language versions. The current dashboard language toggle changes only the dashboard interface.
