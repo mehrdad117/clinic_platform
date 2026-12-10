@@ -56,7 +56,7 @@ $module_notes = array(
 	'appointments' => $copy['appointment_note'],
 	'services' => $copy['service_note'],
 );
-$language_url = add_query_arg( array( 'page' => Clinic_Platform::MENU_SLUG, 'clinic_lang' => ( $is_fa ? 'en' : 'fa' ) ), admin_url( 'admin.php' ) );
+$language_url = add_query_arg( array( 'page' => $page_slug, 'clinic_lang' => ( $is_fa ? 'en' : 'fa' ) ), admin_url( 'admin.php' ) );
 $demo_appointments = array(
 	array( '09:00', $is_fa ? 'مراجع نمونه ۱' : 'Sample patient 01', $is_fa ? 'مشاوره اولیه' : 'Initial consultation', $copy['online'], $copy['confirmed'] ),
 	array( '11:30', $is_fa ? 'مراجع نمونه ۲' : 'Sample patient 02', $is_fa ? 'توان‌بخشی شناختی' : 'Cognitive rehabilitation', $copy['inperson'], $copy['pending'] ),
