@@ -76,13 +76,20 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
-	false !== strpos( $catalog, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' ),
-	'Service catalog layout direction is escaped as an HTML attribute.'
+	false !== strpos( $catalog, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' )
+		&& false !== strpos( $catalog, 'dir=\\\"' ),
+	'Service catalog layout direction is escaped in both populated and empty states.'
 );
 
 clinic_platform_assert(
 	false !== strpos( $dashboard, "'page' => $page_slug" ),
 	'Language switching preserves the currently open admin workspace.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $dashboard, "esc_attr( $is_fa ? 'is-fa' : 'is-en' )" )
+		&& false !== strpos( $dashboard, "esc_attr( $is_fa ? 'rtl' : 'ltr' )" ),
+	'Admin dashboard wrapper classes and direction are escaped as HTML attributes.'
 );
 
 clinic_platform_assert(
