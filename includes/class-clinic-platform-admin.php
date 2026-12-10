@@ -160,12 +160,12 @@ class Clinic_Platform_Admin {
 				'admin_note' => $module['admin_note'],
 				'url'        => ( 'services' === $module_id )
 					? admin_url( 'edit.php?post_type=clinic_service' )
-					: ( 'therapists' === $module_id )
+					: ( ( 'therapists' === $module_id )
 						? admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE )
-					: add_query_arg(
+						: add_query_arg(
 						array( 'page' => $module['menu_slug'] ),
 						admin_url( 'admin.php' )
-					),
+					) ),
 			);
 		}
 
