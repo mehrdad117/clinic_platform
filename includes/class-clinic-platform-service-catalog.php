@@ -150,7 +150,7 @@ class Clinic_Platform_Service_Catalog {
 
 			register_taxonomy(
 				$taxonomy,
-				array( self::POST_TYPE ),
+				array( self::POST_TYPE, Clinic_Platform_Professionals::POST_TYPE ),
 				array(
 					'labels'            => $labels,
 					'public'            => true,
@@ -188,7 +188,7 @@ class Clinic_Platform_Service_Catalog {
 
 		register_taxonomy(
 			self::MODE_TAXONOMY,
-			array( self::POST_TYPE ),
+			array( self::POST_TYPE, Clinic_Platform_Professionals::POST_TYPE ),
 			array(
 				'labels'            => $labels,
 				'public'            => true,
