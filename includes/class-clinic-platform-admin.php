@@ -55,7 +55,7 @@ class Clinic_Platform_Admin {
 		);
 
 		foreach ( Clinic_Platform_Modules::all() as $module_id => $module ) {
-			if ( 'services' === $module_id ) {
+			if ( in_array( $module_id, array( 'services', 'therapists' ), true ) ) {
 				continue;
 			}
 
@@ -88,6 +88,9 @@ class Clinic_Platform_Admin {
 			$is_service_screen = (
 				isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type
 			);
+			$is_professional_screen = (
+				isset( $screen->post_type ) && Clinic_Platform_Professionals::POST_TYPE === $screen->post_type
+			);
 			$service_taxonomies = array(
 				Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY,
 				Clinic_Platform_Service_Catalog::CONDITION_TAXONOMY,
@@ -98,7 +101,7 @@ class Clinic_Platform_Admin {
 				isset( $screen->taxonomy ) && in_array( $screen->taxonomy, $service_taxonomies, true )
 			);
 
-			if ( ! $is_service_screen && ! $is_service_taxonomy_screen ) {
+			if ( ! $is_service_screen && ! $is_professional_screen && ! $is_service_taxonomy_screen ) {
 				return;
 			}
 		}
@@ -157,6 +160,8 @@ class Clinic_Platform_Admin {
 				'admin_note' => $module['admin_note'],
 				'url'        => ( 'services' === $module_id )
 					? admin_url( 'edit.php?post_type=clinic_service' )
+					: ( 'therapists' === $module_id )
+						? admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE )
 					: add_query_arg(
 						array( 'page' => $module['menu_slug'] ),
 						admin_url( 'admin.php' )
