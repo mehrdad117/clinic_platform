@@ -31,7 +31,7 @@ $copy  = $is_fa
 		'eyebrow' => 'مدیریت یکپارچه کلینیک', 'welcome' => 'نمای کلی کلینیک', 'subtitle' => 'نمایی سریع از وضعیت عملیاتی کلینیک و دسترسی به بخش‌های اصلی.',
 		'demo' => 'اطلاعات نمایشی', 'patients' => 'مراجعان', 'appointments' => 'نوبت‌های امروز', 'therapists' => 'متخصصان فعال', 'revenue' => 'درآمد ماه جاری',
 		'areas' => 'بخش‌های پلتفرم', 'upcoming' => 'نوبت‌های پیش‌رو', 'activity' => 'فعالیت‌های اخیر', 'quick' => 'دسترسی سریع',
-		'patient_note' => 'مدیریت پرونده و اطلاعات مراجعان', 'therapist_note' => 'تیم تخصصی و برنامه کاری', 'appointment_note' => 'تقویم و پیگیری نوبت‌ها',
+		'patient_note' => 'مدیریت پرونده و اطلاعات مراجعان', 'therapist_note' => 'اطلاعات و تخصص‌های اعضای تیم', 'appointment_note' => 'تقویم و پیگیری نوبت‌ها',
 		'service_note' => 'تعریف خدمات و شیوه ارائه', 'open' => 'ورود به بخش', 'soon' => 'در حال آماده‌سازی',
 		'time' => 'زمان', 'client' => 'مراجع نمونه', 'service' => 'خدمت', 'mode' => 'شیوه', 'status' => 'وضعیت', 'online' => 'آنلاین', 'inperson' => 'حضوری',
 		'confirmed' => 'تأییدشده', 'pending' => 'در انتظار', 'sample_activity' => 'این قسمت پس از اتصال ماژول‌ها، فعالیت‌های واقعی را نمایش می‌دهد.',
@@ -40,13 +40,13 @@ $copy  = $is_fa
 	)
 	: array(
 		'eyebrow' => 'CLINIC OPERATIONS', 'welcome' => 'Clinic overview', 'subtitle' => 'A clear snapshot of clinic operations and quick access to the main workspaces.',
-		'demo' => 'DEMO DATA', 'patients' => 'Patients', 'appointments' => "Today's appointments", 'therapists' => 'Active therapists', 'revenue' => 'Revenue this month',
+		'demo' => 'DEMO DATA', 'patients' => 'Patients', 'appointments' => "Today's appointments", 'therapists' => 'Active professionals', 'revenue' => 'Revenue this month',
 		'areas' => 'Platform workspaces', 'upcoming' => 'Upcoming appointments', 'activity' => 'Recent activity', 'quick' => 'Quick actions',
-		'patient_note' => 'Patient records and information', 'therapist_note' => 'Clinical team and availability', 'appointment_note' => 'Calendar and appointment tracking',
+		'patient_note' => 'Patient records and information', 'therapist_note' => 'Professional profiles, qualifications, and specialties', 'appointment_note' => 'Calendar and appointment tracking',
 		'service_note' => 'Define services and delivery modes', 'open' => 'Open workspace', 'soon' => 'Coming soon',
 		'time' => 'Time', 'client' => 'Sample patient', 'service' => 'Service', 'mode' => 'Mode', 'status' => 'Status', 'online' => 'Online', 'inperson' => 'In person',
 		'confirmed' => 'Confirmed', 'pending' => 'Pending', 'sample_activity' => 'Real activity will appear here when the modules are connected.',
-		'view_patients' => 'View patients', 'view_therapists' => 'View therapists', 'view_appointments' => 'View appointments', 'view_services' => 'View services',
+		'view_patients' => 'View patients', 'view_therapists' => 'View professionals', 'view_appointments' => 'View appointments', 'view_services' => 'View services',
 		'no_data' => 'No data has been recorded yet.', 'overview' => 'Overview', 'language' => 'Language',
 	);
 
