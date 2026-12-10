@@ -255,7 +255,7 @@ class Clinic_Platform_Service_Catalog {
 		$empty = $is_fa ? 'خدمات در حال آماده‌سازی هستند.' : __( 'Services are being prepared. Please check back soon.', 'clinic-platform' );
 
 		if ( ! $query->have_posts() ) {
-			return '<section class="clinic-services" dir="' . ( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
+			return '<section class="clinic-services" dir="' . esc_attr( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
 		}
 
 		ob_start();
@@ -270,24 +270,63 @@ class Clinic_Platform_Service_Catalog {
 					if ( '' === trim( $excerpt ) ) {
 						$excerpt = wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content() ) ), 28 );
 					}
-					$terms = get_the_terms( get_the_ID(), self::SPECIALTY_TAXONOMY );
-					$modes = get_the_terms( get_the_ID(), self::MODE_TAXONOMY );
+					$metadata_labels = $is_fa
+						? array(
+							'specialty'    => 'تخصص',
+							'condition'    => 'مناسب برای',
+							'intervention' => 'روش مداخله',
+							'mode'         => 'شیوه ارائه',
+						)
+						: array(
+							'specialty'    => __( 'Specialty', 'clinic-platform' ),
+							'condition'    => __( 'For', 'clinic-platform' ),
+							'intervention' => __( 'Approach', 'clinic-platform' ),
+							'mode'         => __( 'Delivery', 'clinic-platform' ),
+						);
+					$metadata_groups = array(
+						array(
+							'key'   => 'specialty',
+							'terms' => get_the_terms( get_the_ID(), self::SPECIALTY_TAXONOMY ),
+					),
+						array(
+							'key'   => 'condition',
+							'terms' => get_the_terms( get_the_ID(), self::CONDITION_TAXONOMY ),
+						),
+						array(
+							'key'   => 'intervention',
+							'terms' => get_the_terms( get_the_ID(), self::INTERVENTION_TAXONOMY ),
+						),
+						array(
+							'key'   => 'mode',
+							'terms' => get_the_terms( get_the_ID(), self::MODE_TAXONOMY ),
+						),
+					);
 					?>
 					<article class="clinic-services__card">
 						<?php if ( has_post_thumbnail() ) : ?>
 							<div class="clinic-services__image"><?php the_post_thumbnail( 'large', array( 'loading' => 'lazy' ) ); ?></div>
 						<?php endif; ?>
 						<div class="clinic-services__body">
-							<?php if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) : ?>
-								<p class="clinic-services__area"><?php echo esc_html( implode( ' · ', wp_list_pluck( $terms, 'name' ) ) ); ?></p>
-							<?php endif; ?>
 							<h3 class="clinic-services__name"><a href="<?php echo esc_url( get_permalink() ); ?>"><?php echo esc_html( get_the_title() ); ?></a></h3>
 							<?php if ( '' !== trim( $excerpt ) ) : ?><p class="clinic-services__excerpt"><?php echo esc_html( $excerpt ); ?></p><?php endif; ?>
-							<?php if ( ! is_wp_error( $modes ) && ! empty( $modes ) ) : ?>
-								<ul class="clinic-services__modes">
-									<?php foreach ( $modes as $mode ) : ?><li><?php echo esc_html( $mode->name ); ?></li><?php endforeach; ?>
-								</ul>
-							<?php endif; ?>
+							<div class="clinic-services__metadata">
+								<?php foreach ( $metadata_groups as $group ) : ?>
+									<?php
+									if ( is_wp_error( $group['terms'] ) || empty( $group['terms'] ) ) {
+										continue;
+									}
+									$group_label = $metadata_labels[ $group['key'] ];
+									?>
+									<div class="clinic-services__meta-group clinic-services__meta-group--<?php echo esc_attr( $group['key'] ); ?>">
+										<span class="clinic-services__meta-label"><?php echo esc_html( $group_label ); ?></span>
+										<ul class="clinic-services__tags" aria-label="<?php echo esc_attr( $group_label ); ?>">
+											<?php foreach ( $group['terms'] as $term ) : ?>
+												<li><?php echo esc_html( $term->name ); ?></li>
+											<?php endforeach; ?>
+										</ul>
+									</div>
+								<?php endforeach; ?>
+							</div>
 						</div>
 					</article>
 				<?php endwhile; ?>
