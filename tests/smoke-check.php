@@ -76,8 +76,7 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
-	false !== strpos( $catalog, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' )
-		&& false !== strpos( $catalog, 'dir=\\\"' ),
+	2 <= substr_count( $catalog, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' ),
 	'Service catalog layout direction is escaped in both populated and empty states.'
 );
 
