@@ -21,14 +21,17 @@ function clinic_platform_assert( $condition, $message ) {
 $admin_path   = $root . '/includes/class-clinic-platform-admin.php';
 $catalog_path  = $root . '/includes/class-clinic-platform-service-catalog.php';
 $shortcode_path = $root . '/includes/class-clinic-platform-shortcode.php';
+$dashboard_path = $root . '/admin/views/dashboard.php';
 
 $admin     = file_get_contents( $admin_path );
 $catalog   = file_get_contents( $catalog_path );
 $shortcode = file_get_contents( $shortcode_path );
+$dashboard = file_get_contents( $dashboard_path );
 
 clinic_platform_assert( false !== $admin, 'Admin controller is readable.' );
 clinic_platform_assert( false !== $catalog, 'Service catalog is readable.' );
 clinic_platform_assert( false !== $shortcode, 'Frontend shortcode controller is readable.' );
+clinic_platform_assert( false !== $dashboard, 'Admin dashboard view is readable.' );
 
 clinic_platform_assert(
 	false !== strpos( $admin, 'is_string( $_GET' ),
@@ -75,6 +78,11 @@ clinic_platform_assert(
 clinic_platform_assert(
 	false !== strpos( $catalog, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' ),
 	'Service catalog layout direction is escaped as an HTML attribute.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $dashboard, "'page' => $page_slug" ),
+	'Language switching preserves the currently open admin workspace.'
 );
 
 clinic_platform_assert(
