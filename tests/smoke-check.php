@@ -146,7 +146,7 @@ clinic_platform_assert(
 
 clinic_platform_assert(
 	false !== strpos( $professionals, 'wp_verify_nonce' )
-		&& false !== strpos( $professionals, "current_user_can( 'edit_post', $post_id )" )
+		&& false !== strpos( $professionals, "current_user_can( 'edit_post', \$post_id )" )
 		&& false !== strpos( $professionals, 'sanitize_text_field' )
 		&& false !== strpos( $professionals, 'sanitize_textarea_field' ),
 	'Professional metadata saving verifies a nonce, checks permissions, and sanitizes input.'
