@@ -28,7 +28,7 @@ class Clinic_Platform_Shortcode {
 	}
 
 	/**
-	 * Registers the frontend stylesheet without printing it.
+	 * Registers and enqueues the frontend stylesheet.
 	 *
 	 * Enqueue during wp_enqueue_scripts so WordPress prints the stylesheet in the
  * document head before shortcode content is rendered.
