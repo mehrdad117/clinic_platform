@@ -1,6 +1,6 @@
 # Clinic Platform
 
-A WordPress foundation for a multidisciplinary, hybrid clinic. The current release includes an administrative dashboard and a public-facing service catalog.
+A WordPress foundation for a multidisciplinary, hybrid clinic. The current release includes an administrative dashboard, a public-facing service catalog, and a private professional directory.
 
 ## Requirements
 
@@ -11,6 +11,9 @@ A WordPress foundation for a multidisciplinary, hybrid clinic. The current relea
 
 - Bilingual-ready admin dashboard (Persian/English presentation toggle).
 - Service catalog managed as a dedicated WordPress content type.
+- Private professional directory with role, qualifications, working languages, specialty assignments, and active/inactive status.
+- Professional profiles are restricted to users with the WordPress `manage_options` capability and are excluded from public queries and the REST API.
+- Professional specialty and delivery-mode assignments reuse the service catalog's controlled taxonomies.
 - Independent hierarchical classification by **Specialty**, **Condition & Population**, and **Intervention**.
 - Separate **Delivery Modes** classification (for example: Online, In person, or Hybrid).
 - Public service listing shortcode: `[clinic_services]` (optional `limit` attribute, maximum 48).
@@ -42,6 +45,21 @@ For each service:
 7. Publish only after the public wording has been reviewed.
 
 Classification terms are managed from the service editor or their taxonomy screens. No categories, prices, or clinical records are pre-populated.
+
+## Managing professionals
+
+In WordPress Admin, open **Clinic Platform → Professionals**.
+
+For each professional:
+1. Use the post title for the professional's name.
+2. Use the main content editor for an internal professional biography or profile description.
+3. Use the excerpt for a concise internal summary.
+4. Add a professional role/title, verified qualifications, and working languages in **Professional Details**.
+5. Assign one or more Specialties and Delivery Modes using the shared classification panels.
+6. Optionally add a profile image for internal identification.
+7. Set the operational status to Active or Inactive. Inactive profiles remain available for historical reference but should not be assigned to new work.
+
+Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not yet manage schedules, availability, contracts, payments, or appointment assignment.
 
 ## Displaying the public catalog
 
