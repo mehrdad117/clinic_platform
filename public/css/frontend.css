@@ -1,0 +1,77 @@
+.clinic-platform {
+	box-sizing: border-box;
+	max-width: 960px;
+	margin: 1.5rem auto;
+	padding: 1.5rem;
+	background: #f4f8f8;
+	color: #16323a;
+	border: 1px solid #d3e2e4;
+	border-radius: 12px;
+	font-family: inherit;
+	line-height: 1.5;
+}
+
+.clinic-platform *,
+.clinic-platform *::before,
+.clinic-platform *::after {
+	box-sizing: inherit;
+}
+
+.clinic-platform__eyebrow {
+	margin: 0 0 0.5rem;
+	color: #0f6e78;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.clinic-platform__title {
+	margin: 0 0 0.75rem;
+	color: #16323a;
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	line-height: 1.2;
+}
+
+.clinic-platform__intro {
+	max-width: 65ch;
+	margin: 0 0 1.5rem;
+}
+
+.clinic-platform__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.clinic-platform__card {
+	margin: 0;
+	padding: 1rem 1.1rem;
+	background: #fff;
+	border: 1px solid #d3e2e4;
+	border-radius: 8px;
+}
+
+.clinic-platform__card h3 {
+	margin: 0 0 0.4rem;
+	color: #16323a;
+	font-size: 1.05rem;
+	line-height: 1.3;
+}
+
+.clinic-platform__card p {
+	margin: 0;
+	color: #3d555b;
+}
+
+@media (max-width: 480px) {
+	.clinic-platform {
+		margin: 1rem 0;
+		padding: 1.1rem;
+		border-radius: 8px;
+	}
+}
