@@ -91,7 +91,10 @@ class Clinic_Platform_Admin {
 	 */
 	public function enqueue_assets( $hook_suffix ) {
 		if ( ! in_array( $hook_suffix, $this->page_hooks, true ) ) {
-			return;
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || Clinic_Platform_Service_Catalog::POST_TYPE !== $screen->post_type ) {
+				return;
+			}
 		}
 
 		wp_enqueue_style(
