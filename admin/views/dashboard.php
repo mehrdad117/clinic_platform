@@ -63,7 +63,7 @@ $demo_appointments = array(
 	array( '15:00', $is_fa ? 'مراجع نمونه ۳' : 'Sample patient 03', $is_fa ? 'نوروتراپی' : 'Neurotherapy', $copy['online'], $copy['confirmed'] ),
 );
 ?>
-<div class="wrap clinic-platform-wrap <?php echo $is_fa ? 'is-fa' : 'is-en'; ?>" dir="<?php echo $is_fa ? 'rtl' : 'ltr'; ?>">
+<div class="wrap clinic-platform-wrap <?php echo esc_attr( $is_fa ? 'is-fa' : 'is-en' ); ?>" dir="<?php echo esc_attr( $is_fa ? 'rtl' : 'ltr' ); ?>">
 	<header class="cp-topbar">
 		<div><span class="cp-eyebrow"><?php echo esc_html( $copy['eyebrow'] ); ?></span><h1><?php echo esc_html( $copy['welcome'] ); ?></h1><p><?php echo esc_html( $copy['subtitle'] ); ?></p></div>
 		<div class="cp-top-actions"><span class="cp-demo"><?php echo esc_html( $copy['demo'] ); ?></span><a class="cp-language" href="<?php echo esc_url( $language_url ); ?>"><?php echo esc_html( $copy['language'] . ': ' . ( $is_fa ? 'English' : 'فارسی' ) ); ?></a></div>

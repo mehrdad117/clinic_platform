@@ -81,6 +81,11 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
+	false !== strpos( $dashboard, 'esc_attr( $is_fa ? \'rtl\' : \'ltr\' )' ),
+	'Dashboard language direction is escaped as an HTML attribute.'
+);
+
+clinic_platform_assert(
 	false !== strpos( $dashboard, "'page' => $page_slug" ),
 	'Language switching preserves the currently open admin workspace.'
 );
