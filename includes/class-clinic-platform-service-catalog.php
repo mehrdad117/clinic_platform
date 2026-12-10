@@ -17,29 +17,28 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Clinic_Platform_Service_Catalog {
 
-	/**
-	 * Custom post type key.
-	 */
+	/** Custom post type key. */
 	const POST_TYPE = 'clinic_service';
 
-	/**
-	 * Service discipline taxonomy.
-	 */
-	const AREA_TAXONOMY = 'clinic_service_area';
+	/** Service specialty taxonomy. */
+	const SPECIALTY_TAXONOMY = 'clinic_service_specialty';
 
-	/**
-	 * Delivery mode taxonomy.
-	 */
+	/** @deprecated Kept as an internal alias for earlier plugin integrations. */
+	const AREA_TAXONOMY = 'clinic_service_specialty';
+
+	/** Conditions or populations relevant to a service. */
+	const CONDITION_TAXONOMY = 'clinic_service_condition';
+
+	/** Intervention and treatment approach taxonomy. */
+	const INTERVENTION_TAXONOMY = 'clinic_service_intervention';
+
+	/** Service delivery mode taxonomy. */
 	const MODE_TAXONOMY = 'clinic_service_mode';
 
-	/**
-	 * Public listing shortcode.
-	 */
+	/** Public listing shortcode. */
 	const SHORTCODE = 'clinic_services';
 
-	/**
-	 * Registers catalog hooks.
-	 */
+	/** Registers catalog hooks. */
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_content_types' ), 5 );
 		add_action( 'init', array( $this, 'register_shortcodes' ), 20 );
@@ -97,43 +96,72 @@ class Clinic_Platform_Service_Catalog {
 			)
 		);
 
-		$this->register_area_taxonomy();
+		$this->register_classification_taxonomies();
 		$this->register_mode_taxonomy();
 	}
 
 	/**
-	 * Registers service discipline taxonomy.
+	 * Registers separate taxonomies for specialty, condition, and intervention.
 	 *
 	 * @return void
 	 */
-	private function register_area_taxonomy() {
-		$labels = array(
-			'name'              => __( 'Service Areas', 'clinic-platform' ),
-			'singular_name'     => __( 'Service Area', 'clinic-platform' ),
-			'search_items'      => __( 'Search Service Areas', 'clinic-platform' ),
-			'all_items'         => __( 'All Service Areas', 'clinic-platform' ),
-			'parent_item'       => __( 'Parent Service Area', 'clinic-platform' ),
-			'parent_item_colon' => __( 'Parent Service Area:', 'clinic-platform' ),
-			'edit_item'         => __( 'Edit Service Area', 'clinic-platform' ),
-			'update_item'       => __( 'Update Service Area', 'clinic-platform' ),
-			'add_new_item'      => __( 'Add New Service Area', 'clinic-platform' ),
-			'new_item_name'     => __( 'New Service Area Name', 'clinic-platform' ),
-			'menu_name'         => __( 'Service Areas', 'clinic-platform' ),
+	private function register_classification_taxonomies() {
+		$definitions = array(
+			self::SPECIALTY_TAXONOMY => array(
+				'name'          => __( 'Specialties', 'clinic-platform' ),
+				'singular_name' => __( 'Specialty', 'clinic-platform' ),
+				'menu_name'     => __( 'Specialties', 'clinic-platform' ),
+				'search_items'  => __( 'Search Specialties', 'clinic-platform' ),
+				'all_items'     => __( 'All Specialties', 'clinic-platform' ),
+				'parent_item'   => __( 'Parent Specialty', 'clinic-platform' ),
+				'edit_item'     => __( 'Edit Specialty', 'clinic-platform' ),
+				'update_item'   => __( 'Update Specialty', 'clinic-platform' ),
+				'add_new_item'  => __( 'Add New Specialty', 'clinic-platform' ),
+				'new_item_name' => __( 'New Specialty Name', 'clinic-platform' ),
+			),
+			self::CONDITION_TAXONOMY => array(
+				'name'          => __( 'Conditions & Populations', 'clinic-platform' ),
+				'singular_name' => __( 'Condition or Population', 'clinic-platform' ),
+				'menu_name'     => __( 'Conditions & Populations', 'clinic-platform' ),
+				'search_items'  => __( 'Search Conditions & Populations', 'clinic-platform' ),
+				'all_items'     => __( 'All Conditions & Populations', 'clinic-platform' ),
+				'parent_item'   => __( 'Parent Condition or Population', 'clinic-platform' ),
+				'edit_item'     => __( 'Edit Condition or Population', 'clinic-platform' ),
+				'update_item'   => __( 'Update Condition or Population', 'clinic-platform' ),
+				'add_new_item'  => __( 'Add New Condition or Population', 'clinic-platform' ),
+				'new_item_name' => __( 'New Condition or Population Name', 'clinic-platform' ),
+			),
+			self::INTERVENTION_TAXONOMY => array(
+				'name'          => __( 'Interventions', 'clinic-platform' ),
+				'singular_name' => __( 'Intervention', 'clinic-platform' ),
+				'menu_name'     => __( 'Interventions', 'clinic-platform' ),
+				'search_items'  => __( 'Search Interventions', 'clinic-platform' ),
+				'all_items'     => __( 'All Interventions', 'clinic-platform' ),
+				'parent_item'   => __( 'Parent Intervention', 'clinic-platform' ),
+				'edit_item'     => __( 'Edit Intervention', 'clinic-platform' ),
+				'update_item'   => __( 'Update Intervention', 'clinic-platform' ),
+				'add_new_item'  => __( 'Add New Intervention', 'clinic-platform' ),
+				'new_item_name' => __( 'New Intervention Name', 'clinic-platform' ),
+			),
 		);
 
-		register_taxonomy(
-			self::AREA_TAXONOMY,
-			array( self::POST_TYPE ),
-			array(
-				'labels'            => $labels,
-				'public'            => true,
-				'hierarchical'      => true,
-				'show_ui'           => true,
-				'show_admin_column' => true,
-				'show_in_rest'      => true,
-				'rewrite'           => array( 'slug' => 'service-area' ),
-			)
-		);
+		foreach ( $definitions as $taxonomy => $labels ) {
+			$labels['parent_item_colon'] = __( 'Parent item:', 'clinic-platform' );
+
+			register_taxonomy(
+				$taxonomy,
+				array( self::POST_TYPE ),
+				array(
+					'labels'            => $labels,
+					'public'            => true,
+					'hierarchical'      => true,
+					'show_ui'           => true,
+					'show_admin_column' => true,
+					'show_in_rest'      => true,
+					'rewrite'           => array( 'slug' => str_replace( '_', '-', $taxonomy ) ),
+				)
+			);
+		}
 	}
 
 	/**
@@ -187,11 +215,7 @@ class Clinic_Platform_Service_Catalog {
 		}
 	}
 
-	/**
-	 * Registers the public listing shortcode.
-	 *
-	 * @return void
-	 */
+	/** Registers the public listing shortcode. */
 	public function register_shortcodes() {
 		add_shortcode( self::SHORTCODE, array( $this, 'render_services' ) );
 	}
@@ -204,9 +228,7 @@ class Clinic_Platform_Service_Catalog {
 	 */
 	public function render_services( $atts = array() ) {
 		$atts = shortcode_atts(
-			array(
-				'limit' => 12,
-			),
+			array( 'limit' => 12 ),
 			is_array( $atts ) ? $atts : array(),
 			self::SHORTCODE
 		);
@@ -248,7 +270,7 @@ class Clinic_Platform_Service_Catalog {
 					if ( '' === trim( $excerpt ) ) {
 						$excerpt = wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content() ) ), 28 );
 					}
-					$terms = get_the_terms( get_the_ID(), self::AREA_TAXONOMY );
+					$terms = get_the_terms( get_the_ID(), self::SPECIALTY_TAXONOMY );
 					$modes = get_the_terms( get_the_ID(), self::MODE_TAXONOMY );
 					?>
 					<article class="clinic-services__card">

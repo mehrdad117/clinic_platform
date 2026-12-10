@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       Clinic Platform
  * Description:       Multidisciplinary clinic platform foundation with a public service catalog. Patient records and clinical notes are not included.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Clinic Platform
- * License:           GPL-2.0-or-later
+ * License:            GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       clinic-platform
  * Domain Path:       /languages
@@ -22,7 +22,7 @@ if ( defined( 'CLINIC_PLATFORM_VERSION' ) ) {
 	return;
 }
 
-define( 'CLINIC_PLATFORM_VERSION', '0.3.0' );
+define( 'CLINIC_PLATFORM_VERSION', '0.4.0' );
 define( 'CLINIC_PLATFORM_FILE', __FILE__ );
 define( 'CLINIC_PLATFORM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLINIC_PLATFORM_URL', plugin_dir_url( __FILE__ ) );

@@ -11,10 +11,22 @@ A WordPress foundation for a multidisciplinary, hybrid clinic. The current relea
 
 - Bilingual-ready admin dashboard (Persian/English presentation toggle).
 - Service catalog managed as a dedicated WordPress content type.
-- Service classification by **Service Area** and **Delivery Mode**.
+- Independent hierarchical classification by **Specialty**, **Condition & Population**, and **Intervention**.
+- Separate **Delivery Modes** classification (for example: Online, In person, or Hybrid).
 - Public service listing shortcode: `[clinic_services]` (optional `limit` attribute, maximum 48).
 - Existing `[clinic_platform]` placeholder shortcode.
 - No patient records, clinical notes, appointments, billing records, or other sensitive clinical data are created or stored.
+
+## Classification model
+
+These concepts are deliberately separate:
+
+1. **Specialty** — the professional discipline that provides a service (for example, Psychology & Psychotherapy, Cognitive Rehabilitation, or Occupational Therapy).
+2. **Condition & Population** — the conditions, needs, or population groups a service is relevant to (for example, ADHD, autism, or learning difficulties).
+3. **Intervention** — the method or approach used (for example, EEG, tES, TMS, or neurofeedback).
+4. **Delivery Mode** — how the service is delivered (Online, In person, or Hybrid).
+
+A service may be assigned multiple terms in each taxonomy. All three classification taxonomies are hierarchical, so sub-specialties and nested groupings can be added later. The plugin does not pre-populate terms: the clinic should confirm its exact specialty list before entering official terms.
 
 ## Managing services
 
@@ -23,12 +35,13 @@ In WordPress Admin, open **Clinic Platform → Services**.
 For each service:
 1. Add a title and public description.
 2. Add a concise excerpt for the service card.
-3. Assign one or more Service Areas.
-4. Assign one or more Delivery Modes (for example: Online, In person, or Hybrid).
-5. Optionally add a featured image.
-6. Publish only after the public wording has been reviewed.
+3. Assign one or more Specialties.
+4. Optionally assign relevant Conditions & Populations and Interventions.
+5. Assign one or more Delivery Modes.
+6. Optionally add a featured image.
+7. Publish only after the public wording has been reviewed.
 
-Service Area and Delivery Mode terms are managed from the service editor or their taxonomy screens. No categories or prices are pre-populated; the clinic should define these deliberately.
+Classification terms are managed from the service editor or their taxonomy screens. No categories, prices, or clinical records are pre-populated.
 
 ## Displaying the public catalog
 
@@ -44,7 +57,7 @@ To limit the number of cards:
 [clinic_services limit="6"]
 ```
 
-Only published service descriptions are displayed. The shortcode does not display draft or private services.
+Only published service descriptions are displayed. The shortcode does not display draft or private services. Public cards display the assigned specialty and delivery modes; condition and intervention metadata remain available for catalog organization and future filtering.
 
 ## Important boundaries
 
