@@ -22,11 +22,13 @@ $admin_path    = $root . '/includes/class-clinic-platform-admin.php';
 $catalog_path  = $root . '/includes/class-clinic-platform-service-catalog.php';
 $shortcode_path = $root . '/includes/class-clinic-platform-shortcode.php';
 $dashboard_path = $root . '/admin/views/dashboard.php';
+$professionals_path = $root . '/includes/class-clinic-platform-professionals.php';
 
 $admin     = file_get_contents( $admin_path );
 $catalog   = file_get_contents( $catalog_path );
 $shortcode = file_get_contents( $shortcode_path );
 $dashboard = file_get_contents( $dashboard_path );
+$professionals = file_get_contents( $professionals_path );
 
 clinic_platform_assert( false !== $admin, 'Admin controller is readable.' );
 clinic_platform_assert( false !== $catalog, 'Service catalog is readable.' );
@@ -132,6 +134,40 @@ clinic_platform_assert(
 clinic_platform_assert(
 	false !== strpos( $catalog, "add_shortcode( self::SHORTCODE" ),
 	'Public service shortcode is registered.'
+);
+
+
+clinic_platform_assert(
+	false !== strpos( $professionals, "const POST_TYPE = 'clinic_professional'" )
+		&& false !== strpos( $professionals, "'public'              => false" )
+		&& false !== strpos( $professionals, "'show_in_rest'        => false" ),
+	'Professional profiles are private and are not exposed through public queries or REST.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'wp_verify_nonce' )
+		&& false !== strpos( $professionals, "current_user_can( 'edit_post', $post_id )" )
+		&& false !== strpos( $professionals, 'sanitize_text_field' )
+		&& false !== strpos( $professionals, 'sanitize_textarea_field' ),
+	'Professional metadata saving verifies a nonce, checks permissions, and sanitizes input.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'META_TITLE' )
+		&& false !== strpos( $professionals, 'META_CREDENTIALS' )
+		&& false !== strpos( $professionals, 'META_LANGUAGES' )
+		&& false !== strpos( $professionals, 'META_STATUS' ),
+	'Professional profiles support role, qualifications, languages, and operational status.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $catalog, 'Clinic_Platform_Professionals::POST_TYPE' ),
+	'Professional profiles share the clinic specialty and delivery-mode classifications.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $admin, "admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE )" ),
+	'The dashboard routes the Professionals workspace to its actual directory.'
 );
 
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
