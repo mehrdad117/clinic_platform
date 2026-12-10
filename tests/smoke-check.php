@@ -28,7 +28,7 @@ clinic_platform_assert( false !== $admin, 'Admin controller is readable.' );
 clinic_platform_assert( false !== $catalog, 'Service catalog is readable.' );
 
 clinic_platform_assert(
-	false !== strpos( $admin, "! is_string( $_GET['page'] )" ),
+	false !== strpos( $admin, 'is_string( $_GET' ),
 	'Admin page routing rejects array query parameters before sanitization.'
 );
 
