@@ -32,7 +32,7 @@ $copy  = $is_fa
 		'service_note' => 'تعریف خدمات و شیوه ارائه', 'open' => 'ورود به بخش', 'soon' => 'در حال آماده‌سازی',
 		'time' => 'زمان', 'client' => 'مراجع نمونه', 'service' => 'خدمت', 'mode' => 'شیوه', 'status' => 'وضعیت', 'online' => 'آنلاین', 'inperson' => 'حضوری',
 		'confirmed' => 'تأییدشده', 'pending' => 'در انتظار', 'sample_activity' => 'این قسمت پس از اتصال ماژول‌ها، فعالیت‌های واقعی را نمایش می‌دهد.',
-		'add_patient' => 'افزودن مراجع', 'add_therapist' => 'افزودن متخصص', 'new_appointment' => 'ثبت نوبت',
+		'view_patients' => 'مشاهده مراجعان', 'view_therapists' => 'مشاهده متخصصان', 'view_appointments' => 'مشاهده نوبت‌ها',
 		'no_data' => 'هنوز داده‌ای ثبت نشده است.', 'overview' => 'نمای کلی', 'language' => 'زبان',
 	)
 	: array(
@@ -43,7 +43,7 @@ $copy  = $is_fa
 		'service_note' => 'Define services and delivery modes', 'open' => 'Open workspace', 'soon' => 'Coming soon',
 		'time' => 'Time', 'client' => 'Sample patient', 'service' => 'Service', 'mode' => 'Mode', 'status' => 'Status', 'online' => 'Online', 'inperson' => 'In person',
 		'confirmed' => 'Confirmed', 'pending' => 'Pending', 'sample_activity' => 'Real activity will appear here when the modules are connected.',
-		'add_patient' => 'Add patient', 'add_therapist' => 'Add therapist', 'new_appointment' => 'New appointment',
+		'view_patients' => 'View patients', 'view_therapists' => 'View therapists', 'view_appointments' => 'View appointments',
 		'no_data' => 'No data has been recorded yet.', 'overview' => 'Overview', 'language' => 'Language',
 	);
 
@@ -98,9 +98,16 @@ $demo_appointments = array(
 		<?php endforeach; ?>
 		</div></section>
 
+		<?php
+		$quick_labels = array(
+			'patients'     => $copy['view_patients'],
+			'therapists'   => $copy['view_therapists'],
+			'appointments' => $copy['view_appointments'],
+		);
+		?>
 		<section class="cp-section cp-quick"><div class="cp-section-heading"><h2><?php echo esc_html( $copy['quick'] ); ?></h2></div><div class="cp-quick-actions">
-		<?php foreach ( array_slice( $sections, 0, 3 ) as $index => $section ) : if ( empty( $section['url'] ) ) { continue; } $quick_label = array( $copy['add_patient'], $copy['add_therapist'], $copy['new_appointment'] )[ $index ]; ?>
-			<a class="cp-quick-action" href="<?php echo esc_url( $section['url'] ); ?>"><span aria-hidden="true">+</span><?php echo esc_html( $quick_label ); ?></a>
+		<?php foreach ( $sections as $section ) : if ( ! is_array( $section ) || empty( $section['url'] ) || empty( $section['id'] ) || ! isset( $quick_labels[ $section['id'] ] ) ) { continue; } ?>
+			<a class="cp-quick-action" href="<?php echo esc_url( $section['url'] ); ?>"><span aria-hidden="true">↗</span><?php echo esc_html( $quick_labels[ $section['id'] ] ); ?></a>
 		<?php endforeach; ?>
 		</div></section>
 	<?php else : ?>
