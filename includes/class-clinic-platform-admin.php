@@ -18,26 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Clinic_Platform_Admin {
 
-	/**
-	 * Hook suffixes returned by add_menu_page() and add_submenu_page().
-	 *
-	 * @var string[]
-	 */
+	/** @var string[] */
 	private $page_hooks = array();
 
-	/**
-	 * Hooks admin registration.
-	 */
+	/** Hooks admin registration. */
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 	}
 
-	/**
-	 * Adds the top-level menu and one submenu per module.
-	 *
-	 * @return void
-	 */
+	/** Adds the top-level menu and one submenu per module. */
 	public function register_menu() {
 		$capability = Clinic_Platform::CAPABILITY;
 
@@ -66,7 +56,6 @@ class Clinic_Platform_Admin {
 
 		foreach ( Clinic_Platform_Modules::all() as $module_id => $module ) {
 			if ( 'services' === $module_id ) {
-				// The service catalog registers its own submenu under this parent.
 				continue;
 			}
 
@@ -84,7 +73,7 @@ class Clinic_Platform_Admin {
 	}
 
 	/**
-	 * Enqueues admin styles on Clinic Platform screens only.
+	 * Enqueues admin styles on Clinic Platform and service taxonomy screens.
 	 *
 	 * @param string $hook_suffix Current admin page hook.
 	 * @return void
@@ -99,15 +88,14 @@ class Clinic_Platform_Admin {
 			$is_service_screen = (
 				isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type
 			);
+			$service_taxonomies = array(
+				Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY,
+				Clinic_Platform_Service_Catalog::CONDITION_TAXONOMY,
+				Clinic_Platform_Service_Catalog::INTERVENTION_TAXONOMY,
+				Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
+			);
 			$is_service_taxonomy_screen = (
-				isset( $screen->taxonomy ) && in_array(
-					$screen->taxonomy,
-					array(
-						Clinic_Platform_Service_Catalog::AREA_TAXONOMY,
-						Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
-					),
-					true
-				)
+				isset( $screen->taxonomy ) && in_array( $screen->taxonomy, $service_taxonomies, true )
 			);
 
 			if ( ! $is_service_screen && ! $is_service_taxonomy_screen ) {
@@ -123,11 +111,7 @@ class Clinic_Platform_Admin {
 		);
 	}
 
-	/**
-	 * Renders the dashboard or a single placeholder section.
-	 *
-	 * @return void
-	 */
+	/** Renders the dashboard or a single placeholder section. */
 	public function render_page() {
 		if ( ! current_user_can( Clinic_Platform::CAPABILITY ) ) {
 			wp_die(
@@ -174,9 +158,7 @@ class Clinic_Platform_Admin {
 				'url'        => ( 'services' === $module_id )
 					? admin_url( 'edit.php?post_type=clinic_service' )
 					: add_query_arg(
-						array(
-							'page' => $module['menu_slug'],
-						),
+						array( 'page' => $module['menu_slug'] ),
 						admin_url( 'admin.php' )
 					),
 			);
@@ -191,9 +173,7 @@ class Clinic_Platform_Admin {
 		}
 
 		$dashboard_url = add_query_arg(
-			array(
-				'page' => Clinic_Platform::MENU_SLUG,
-			),
+			array( 'page' => Clinic_Platform::MENU_SLUG ),
 			admin_url( 'admin.php' )
 		);
 
@@ -206,14 +186,7 @@ class Clinic_Platform_Admin {
 		include $template;
 	}
 
-	/**
-	 * Reads the current admin page slug.
-	 *
-	 * The page query argument only chooses which registered screen to display.
-	 * It does not change stored data, so a nonce is not required.
-	 *
-	 * @return string
-	 */
+	/** Reads the current admin page slug. */
 	private function current_page_slug() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen routing only; no data is saved.
 		if ( ! isset( $_GET['page'] ) || ! is_string( $_GET['page'] ) ) {
@@ -224,12 +197,7 @@ class Clinic_Platform_Admin {
 		return sanitize_key( wp_unslash( $_GET['page'] ) );
 	}
 
-	/**
-	 * Stores a menu hook when WordPress successfully registers the page.
-	 *
-	 * @param string|false $hook Hook suffix from the menu API.
-	 * @return void
-	 */
+	/** Stores a menu hook when WordPress successfully registers the page. */
 	private function remember_hook( $hook ) {
 		if ( is_string( $hook ) && '' !== $hook ) {
 			$this->page_hooks[] = $hook;
