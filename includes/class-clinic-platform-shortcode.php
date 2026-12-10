@@ -23,24 +23,26 @@ class Clinic_Platform_Shortcode {
 	 * Registers the shortcode and its stylesheet.
 	 */
 	public function __construct() {
-		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( self::TAG, array( $this, 'render' ) );
 	}
 
 	/**
-	 * Registers the frontend stylesheet without printing it.
+	 * Registers and enqueues the frontend stylesheet.
 	 *
-	 * The style is enqueued only when the shortcode is rendered.
+	 * Enqueue during wp_enqueue_scripts so WordPress prints the stylesheet in the
+	 * document head before shortcode content is rendered.
 	 *
 	 * @return void
 	 */
-	public function register_assets() {
+	public function enqueue_assets() {
 		wp_register_style(
 			'clinic-platform',
 			CLINIC_PLATFORM_URL . 'public/css/frontend.css',
 			array(),
 			CLINIC_PLATFORM_VERSION
 		);
+		wp_enqueue_style( 'clinic-platform' );
 	}
 
 	/**
@@ -58,12 +60,6 @@ class Clinic_Platform_Shortcode {
 		}
 
 		shortcode_atts( array(), $atts, self::TAG );
-
-		if ( ! wp_style_is( 'clinic-platform', 'registered' ) ) {
-			$this->register_assets();
-		}
-
-		wp_enqueue_style( 'clinic-platform' );
 
 		$areas    = array();
 		$title_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'clinic-platform-title-' ) : 'clinic-platform-title';

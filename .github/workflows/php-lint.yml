@@ -6,6 +6,7 @@ on:
       - main
       - feature/admin-dashboard-v1
       - feature/service-catalog-v1
+      - quality/hardening-v1
   push:
     branches:
       - 'feature/**'

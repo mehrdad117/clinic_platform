@@ -214,11 +214,6 @@ class Clinic_Platform_Service_Catalog {
 		$limit = absint( $atts['limit'] );
 		$limit = ( $limit < 1 ) ? 12 : min( 48, $limit );
 
-		if ( ! wp_style_is( 'clinic-platform', 'registered' ) ) {
-			wp_register_style( 'clinic-platform', CLINIC_PLATFORM_URL . 'public/css/frontend.css', array(), CLINIC_PLATFORM_VERSION );
-		}
-		wp_enqueue_style( 'clinic-platform' );
-
 		$query = new WP_Query(
 			array(
 				'post_type'           => self::POST_TYPE,
@@ -243,7 +238,7 @@ class Clinic_Platform_Service_Catalog {
 
 		ob_start();
 		?>
-		<section class="clinic-services" dir="<?php echo $is_fa ? 'rtl' : 'ltr'; ?>">
+		<section class="clinic-services" dir="<?php echo esc_attr( $is_fa ? 'rtl' : 'ltr' ); ?>">
 			<h2 class="clinic-services__title"><?php echo esc_html( $title ); ?></h2>
 			<div class="clinic-services__grid">
 				<?php
