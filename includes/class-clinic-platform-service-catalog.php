@@ -214,7 +214,7 @@ class Clinic_Platform_Service_Catalog {
 		$limit = absint( $atts['limit'] );
 		$limit = ( $limit < 1 ) ? 12 : min( 48, $limit );
 
-				$query = new WP_Query(
+		$query = new WP_Query(
 			array(
 				'post_type'           => self::POST_TYPE,
 				'post_status'         => 'publish',
