@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - feature/admin-dashboard-v1
+      - feature/service-catalog-v1
   push:
     branches:
       - 'feature/**'
+      - 'quality/**'
 
 jobs:
   php-lint:
@@ -29,3 +31,4 @@ jobs:
         run: |
           set -eu
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -r -n1 php -l
+          php tests/smoke-check.php

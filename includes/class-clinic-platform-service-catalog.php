@@ -90,7 +90,7 @@ class Clinic_Platform_Service_Catalog {
 				'rewrite'             => array( 'slug' => 'services' ),
 				'menu_position'       => 5,
 				'menu_icon'           => 'dashicons-clipboard',
-				'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+				'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'page-attributes' ),
 				'capability_type'     => 'post',
 				'map_meta_cap'        => true,
 				'exclude_from_search' => false,
@@ -264,7 +264,7 @@ class Clinic_Platform_Service_Catalog {
 							<?php if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) : ?>
 								<p class="clinic-services__area"><?php echo esc_html( implode( ' · ', wp_list_pluck( $terms, 'name' ) ) ); ?></p>
 							<?php endif; ?>
-							<h3 class="clinic-services__name"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+							<h3 class="clinic-services__name"><a href="<?php echo esc_url( get_permalink() ); ?>"><?php echo esc_html( get_the_title() ); ?></a></h3>
 							<?php if ( '' !== trim( $excerpt ) ) : ?><p class="clinic-services__excerpt"><?php echo esc_html( $excerpt ); ?></p><?php endif; ?>
 							<?php if ( ! is_wp_error( $modes ) && ! empty( $modes ) ) : ?>
 								<ul class="clinic-services__modes">
