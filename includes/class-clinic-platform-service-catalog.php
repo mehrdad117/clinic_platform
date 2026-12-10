@@ -43,6 +43,7 @@ class Clinic_Platform_Service_Catalog {
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_content_types' ), 5 );
 		add_action( 'init', array( $this, 'register_shortcodes' ), 20 );
+		add_action( 'admin_init', array( $this, 'maybe_flush_rewrite_rules' ) );
 	}
 
 	/**
@@ -170,6 +171,20 @@ class Clinic_Platform_Service_Catalog {
 				'rewrite'           => array( 'slug' => 'delivery-mode' ),
 			)
 		);
+	}
+
+	/**
+	 * Refreshes rewrite rules once when the catalog version changes.
+	 *
+	 * @return void
+	 */
+	public function maybe_flush_rewrite_rules() {
+		$stored_version = get_option( 'clinic_platform_rewrite_version', '' );
+
+		if ( CLINIC_PLATFORM_VERSION !== $stored_version ) {
+			flush_rewrite_rules( false );
+			update_option( 'clinic_platform_rewrite_version', CLINIC_PLATFORM_VERSION, false );
+		}
 	}
 
 	/**
