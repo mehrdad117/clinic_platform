@@ -56,6 +56,7 @@ final class Clinic_Platform {
 
 		new Clinic_Platform_Admin();
 		new Clinic_Platform_Shortcode();
+		new Clinic_Platform_Service_Catalog();
 
 		/**
 		 * Fires after Clinic Platform has registered its core hooks.
@@ -75,6 +76,7 @@ final class Clinic_Platform {
 	private function load_dependencies() {
 		$files = array(
 			'includes/class-clinic-platform-modules.php',
+			'includes/class-clinic-platform-service-catalog.php',
 			'includes/class-clinic-platform-admin.php',
 			'includes/class-clinic-platform-shortcode.php',
 		);

@@ -4,9 +4,10 @@ on:
   pull_request:
     branches:
       - main
+      - feature/admin-dashboard-v1
   push:
     branches:
-      - feature/admin-dashboard-v1
+      - 'feature/**'
 
 jobs:
   php-lint:

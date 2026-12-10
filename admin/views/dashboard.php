@@ -35,7 +35,7 @@ $copy  = $is_fa
 		'service_note' => 'تعریف خدمات و شیوه ارائه', 'open' => 'ورود به بخش', 'soon' => 'در حال آماده‌سازی',
 		'time' => 'زمان', 'client' => 'مراجع نمونه', 'service' => 'خدمت', 'mode' => 'شیوه', 'status' => 'وضعیت', 'online' => 'آنلاین', 'inperson' => 'حضوری',
 		'confirmed' => 'تأییدشده', 'pending' => 'در انتظار', 'sample_activity' => 'این قسمت پس از اتصال ماژول‌ها، فعالیت‌های واقعی را نمایش می‌دهد.',
-		'view_patients' => 'مشاهده مراجعان', 'view_therapists' => 'مشاهده متخصصان', 'view_appointments' => 'مشاهده نوبت‌ها',
+		'view_patients' => 'مشاهده مراجعان', 'view_therapists' => 'مشاهده متخصصان', 'view_appointments' => 'مشاهده نوبت‌ها', 'view_services' => 'مشاهده خدمات',
 		'no_data' => 'هنوز داده‌ای ثبت نشده است.', 'overview' => 'نمای کلی', 'language' => 'زبان',
 	)
 	: array(
@@ -46,7 +46,7 @@ $copy  = $is_fa
 		'service_note' => 'Define services and delivery modes', 'open' => 'Open workspace', 'soon' => 'Coming soon',
 		'time' => 'Time', 'client' => 'Sample patient', 'service' => 'Service', 'mode' => 'Mode', 'status' => 'Status', 'online' => 'Online', 'inperson' => 'In person',
 		'confirmed' => 'Confirmed', 'pending' => 'Pending', 'sample_activity' => 'Real activity will appear here when the modules are connected.',
-		'view_patients' => 'View patients', 'view_therapists' => 'View therapists', 'view_appointments' => 'View appointments',
+		'view_patients' => 'View patients', 'view_therapists' => 'View therapists', 'view_appointments' => 'View appointments', 'view_services' => 'View services',
 		'no_data' => 'No data has been recorded yet.', 'overview' => 'Overview', 'language' => 'Language',
 	);
 
@@ -106,6 +106,7 @@ $demo_appointments = array(
 			'patients'     => $copy['view_patients'],
 			'therapists'   => $copy['view_therapists'],
 			'appointments' => $copy['view_appointments'],
+			'services'     => $copy['view_services'],
 		);
 		?>
 		<section class="cp-section cp-quick"><div class="cp-section-heading"><h2><?php echo esc_html( $copy['quick'] ); ?></h2></div><div class="cp-quick-actions">

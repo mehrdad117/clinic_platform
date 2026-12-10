@@ -1,0 +1,284 @@
+<?php
+/**
+ * Service catalog post type, taxonomies, and public listing.
+ *
+ * @package ClinicPlatform
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Registers the public service catalog.
+ *
+ * Service records contain public-facing service descriptions only. This class
+ * does not create patient records, appointments, or clinical notes.
+ */
+class Clinic_Platform_Service_Catalog {
+
+	/**
+	 * Custom post type key.
+	 */
+	const POST_TYPE = 'clinic_service';
+
+	/**
+	 * Service discipline taxonomy.
+	 */
+	const AREA_TAXONOMY = 'clinic_service_area';
+
+	/**
+	 * Delivery mode taxonomy.
+	 */
+	const MODE_TAXONOMY = 'clinic_service_mode';
+
+	/**
+	 * Public listing shortcode.
+	 */
+	const SHORTCODE = 'clinic_services';
+
+	/**
+	 * Registers catalog hooks.
+	 */
+	public function __construct() {
+		add_action( 'init', array( $this, 'register_content_types' ), 5 );
+		add_action( 'init', array( $this, 'register_shortcodes' ), 20 );
+		add_action( 'admin_init', array( $this, 'maybe_flush_rewrite_rules' ) );
+	}
+
+	/**
+	 * Registers service content and its classification taxonomies.
+	 *
+	 * @return void
+	 */
+	public function register_content_types() {
+		$labels = array(
+			'name'                  => __( 'Services', 'clinic-platform' ),
+			'singular_name'         => __( 'Service', 'clinic-platform' ),
+			'menu_name'             => __( 'Services', 'clinic-platform' ),
+			'name_admin_bar'        => __( 'Service', 'clinic-platform' ),
+			'add_new'               => __( 'Add New', 'clinic-platform' ),
+			'add_new_item'          => __( 'Add New Service', 'clinic-platform' ),
+			'edit_item'             => __( 'Edit Service', 'clinic-platform' ),
+			'new_item'              => __( 'New Service', 'clinic-platform' ),
+			'view_item'             => __( 'View Service', 'clinic-platform' ),
+			'view_items'            => __( 'View Services', 'clinic-platform' ),
+			'search_items'          => __( 'Search Services', 'clinic-platform' ),
+			'not_found'             => __( 'No services found.', 'clinic-platform' ),
+			'not_found_in_trash'    => __( 'No services found in Trash.', 'clinic-platform' ),
+			'all_items'             => __( 'All Services', 'clinic-platform' ),
+			'archives'              => __( 'Service Archives', 'clinic-platform' ),
+			'attributes'            => __( 'Service Attributes', 'clinic-platform' ),
+			'insert_into_item'      => __( 'Insert into service', 'clinic-platform' ),
+			'uploaded_to_this_item' => __( 'Uploaded to this service', 'clinic-platform' ),
+			'filter_items_list'     => __( 'Filter services list', 'clinic-platform' ),
+			'items_list_navigation' => __( 'Services list navigation', 'clinic-platform' ),
+			'items_list'            => __( 'Services list', 'clinic-platform' ),
+		);
+
+		register_post_type(
+			self::POST_TYPE,
+			array(
+				'labels'              => $labels,
+				'description'         => __( 'Public descriptions of clinic services.', 'clinic-platform' ),
+				'public'              => true,
+				'publicly_queryable'  => true,
+				'show_ui'             => true,
+				'show_in_menu'        => Clinic_Platform::MENU_SLUG,
+				'show_in_rest'        => true,
+				'has_archive'         => true,
+				'rewrite'             => array( 'slug' => 'services' ),
+				'menu_position'       => 5,
+				'menu_icon'           => 'dashicons-clipboard',
+				'supports'            => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+				'capability_type'     => 'post',
+				'map_meta_cap'        => true,
+				'exclude_from_search' => false,
+			)
+		);
+
+		$this->register_area_taxonomy();
+		$this->register_mode_taxonomy();
+	}
+
+	/**
+	 * Registers service discipline taxonomy.
+	 *
+	 * @return void
+	 */
+	private function register_area_taxonomy() {
+		$labels = array(
+			'name'              => __( 'Service Areas', 'clinic-platform' ),
+			'singular_name'     => __( 'Service Area', 'clinic-platform' ),
+			'search_items'      => __( 'Search Service Areas', 'clinic-platform' ),
+			'all_items'         => __( 'All Service Areas', 'clinic-platform' ),
+			'parent_item'       => __( 'Parent Service Area', 'clinic-platform' ),
+			'parent_item_colon' => __( 'Parent Service Area:', 'clinic-platform' ),
+			'edit_item'         => __( 'Edit Service Area', 'clinic-platform' ),
+			'update_item'       => __( 'Update Service Area', 'clinic-platform' ),
+			'add_new_item'      => __( 'Add New Service Area', 'clinic-platform' ),
+			'new_item_name'     => __( 'New Service Area Name', 'clinic-platform' ),
+			'menu_name'         => __( 'Service Areas', 'clinic-platform' ),
+		);
+
+		register_taxonomy(
+			self::AREA_TAXONOMY,
+			array( self::POST_TYPE ),
+			array(
+				'labels'            => $labels,
+				'public'            => true,
+				'hierarchical'      => true,
+				'show_ui'           => true,
+				'show_admin_column' => true,
+				'show_in_rest'      => true,
+				'rewrite'           => array( 'slug' => 'service-area' ),
+			)
+		);
+	}
+
+	/**
+	 * Registers service delivery mode taxonomy.
+	 *
+	 * @return void
+	 */
+	private function register_mode_taxonomy() {
+		$labels = array(
+			'name'                       => __( 'Delivery Modes', 'clinic-platform' ),
+			'singular_name'              => __( 'Delivery Mode', 'clinic-platform' ),
+			'search_items'               => __( 'Search Delivery Modes', 'clinic-platform' ),
+			'popular_items'              => __( 'Popular Delivery Modes', 'clinic-platform' ),
+			'all_items'                  => __( 'All Delivery Modes', 'clinic-platform' ),
+			'edit_item'                  => __( 'Edit Delivery Mode', 'clinic-platform' ),
+			'update_item'                => __( 'Update Delivery Mode', 'clinic-platform' ),
+			'add_new_item'               => __( 'Add New Delivery Mode', 'clinic-platform' ),
+			'new_item_name'              => __( 'New Delivery Mode Name', 'clinic-platform' ),
+			'separate_items_with_commas' => __( 'Separate delivery modes with commas', 'clinic-platform' ),
+			'add_or_remove_items'        => __( 'Add or remove delivery modes', 'clinic-platform' ),
+			'choose_from_most_used'      => __( 'Choose from the most used delivery modes', 'clinic-platform' ),
+			'menu_name'                  => __( 'Delivery Modes', 'clinic-platform' ),
+		);
+
+		register_taxonomy(
+			self::MODE_TAXONOMY,
+			array( self::POST_TYPE ),
+			array(
+				'labels'            => $labels,
+				'public'            => true,
+				'hierarchical'      => false,
+				'show_ui'           => true,
+				'show_admin_column' => true,
+				'show_in_rest'      => true,
+				'rewrite'           => array( 'slug' => 'delivery-mode' ),
+			)
+		);
+	}
+
+	/**
+	 * Refreshes rewrite rules once when the catalog version changes.
+	 *
+	 * @return void
+	 */
+	public function maybe_flush_rewrite_rules() {
+		$stored_version = get_option( 'clinic_platform_rewrite_version', '' );
+
+		if ( CLINIC_PLATFORM_VERSION !== $stored_version ) {
+			flush_rewrite_rules( false );
+			update_option( 'clinic_platform_rewrite_version', CLINIC_PLATFORM_VERSION, false );
+		}
+	}
+
+	/**
+	 * Registers the public listing shortcode.
+	 *
+	 * @return void
+	 */
+	public function register_shortcodes() {
+		add_shortcode( self::SHORTCODE, array( $this, 'render_services' ) );
+	}
+
+	/**
+	 * Renders published service cards.
+	 *
+	 * @param array<string, string>|string $atts Shortcode attributes.
+	 * @return string
+	 */
+	public function render_services( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'limit' => 12,
+			),
+			is_array( $atts ) ? $atts : array(),
+			self::SHORTCODE
+		);
+
+		$limit = absint( $atts['limit'] );
+		$limit = ( $limit < 1 ) ? 12 : min( 48, $limit );
+
+		if ( ! wp_style_is( 'clinic-platform', 'registered' ) ) {
+			wp_register_style( 'clinic-platform', CLINIC_PLATFORM_URL . 'public/css/frontend.css', array(), CLINIC_PLATFORM_VERSION );
+		}
+		wp_enqueue_style( 'clinic-platform' );
+
+		$query = new WP_Query(
+			array(
+				'post_type'           => self::POST_TYPE,
+				'post_status'         => 'publish',
+				'posts_per_page'      => $limit,
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+				'orderby'             => array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				),
+			)
+		);
+
+		$is_fa = is_rtl();
+		$title = $is_fa ? 'خدمات کلینیک' : __( 'Our Services', 'clinic-platform' );
+		$empty = $is_fa ? 'خدمات در حال آماده‌سازی هستند.' : __( 'Services are being prepared. Please check back soon.', 'clinic-platform' );
+
+		if ( ! $query->have_posts() ) {
+			return '<section class="clinic-services" dir="' . ( $is_fa ? 'rtl' : 'ltr' ) . '"><h2 class="clinic-services__title">' . esc_html( $title ) . '</h2><p class="clinic-services__empty">' . esc_html( $empty ) . '</p></section>';
+		}
+
+		ob_start();
+		?>
+		<section class="clinic-services" dir="<?php echo $is_fa ? 'rtl' : 'ltr'; ?>">
+			<h2 class="clinic-services__title"><?php echo esc_html( $title ); ?></h2>
+			<div class="clinic-services__grid">
+				<?php
+				while ( $query->have_posts() ) :
+					$query->the_post();
+					$excerpt = get_the_excerpt();
+					if ( '' === trim( $excerpt ) ) {
+						$excerpt = wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content() ) ), 28 );
+					}
+					$terms = get_the_terms( get_the_ID(), self::AREA_TAXONOMY );
+					$modes = get_the_terms( get_the_ID(), self::MODE_TAXONOMY );
+					?>
+					<article class="clinic-services__card">
+						<?php if ( has_post_thumbnail() ) : ?>
+							<div class="clinic-services__image"><?php the_post_thumbnail( 'large', array( 'loading' => 'lazy' ) ); ?></div>
+						<?php endif; ?>
+						<div class="clinic-services__body">
+							<?php if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) : ?>
+								<p class="clinic-services__area"><?php echo esc_html( implode( ' · ', wp_list_pluck( $terms, 'name' ) ) ); ?></p>
+							<?php endif; ?>
+							<h3 class="clinic-services__name"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+							<?php if ( '' !== trim( $excerpt ) ) : ?><p class="clinic-services__excerpt"><?php echo esc_html( $excerpt ); ?></p><?php endif; ?>
+							<?php if ( ! is_wp_error( $modes ) && ! empty( $modes ) ) : ?>
+								<ul class="clinic-services__modes">
+									<?php foreach ( $modes as $mode ) : ?><li><?php echo esc_html( $mode->name ); ?></li><?php endforeach; ?>
+								</ul>
+							<?php endif; ?>
+						</div>
+					</article>
+				<?php endwhile; ?>
+			</div>
+		</section>
+		<?php
+		wp_reset_postdata();
+
+		return (string) ob_get_clean();
+	}
+}

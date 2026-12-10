@@ -113,9 +113,9 @@ class Clinic_Platform_Modules {
 			'services'     => array(
 				'label'       => __( 'Services', 'clinic-platform' ),
 				'menu_slug'   => 'clinic-platform-services',
-				'summary'     => __( 'Clinic services and how they are offered will be managed here in a later stage.', 'clinic-platform' ),
-				'admin_note'  => __( 'Services are not stored in this version.', 'clinic-platform' ),
-				'public_note' => __( 'Clinic services will be listed here in a later stage.', 'clinic-platform' ),
+				'summary'     => __( 'Public service descriptions, disciplines, and delivery modes are managed in the Services catalog.', 'clinic-platform' ),
+				'admin_note'  => __( 'Only public service descriptions are stored; patient records and clinical notes are not included.', 'clinic-platform' ),
+				'public_note' => __( 'Published clinic services can be displayed on the public website.', 'clinic-platform' ),
 				'is_public'   => true,
 			),
 			'settings'     => array(
