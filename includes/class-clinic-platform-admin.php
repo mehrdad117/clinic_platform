@@ -92,7 +92,25 @@ class Clinic_Platform_Admin {
 	public function enqueue_assets( $hook_suffix ) {
 		if ( ! in_array( $hook_suffix, $this->page_hooks, true ) ) {
 			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( ! $screen || Clinic_Platform_Service_Catalog::POST_TYPE !== $screen->post_type ) {
+			if ( ! $screen ) {
+				return;
+			}
+
+			$is_service_screen = (
+				isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type
+			);
+			$is_service_taxonomy_screen = (
+				isset( $screen->taxonomy ) && in_array(
+					$screen->taxonomy,
+					array(
+						Clinic_Platform_Service_Catalog::AREA_TAXONOMY,
+						Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
+					),
+					true
+				)
+			);
+
+			if ( ! $is_service_screen && ! $is_service_taxonomy_screen ) {
 				return;
 			}
 		}
@@ -198,7 +216,7 @@ class Clinic_Platform_Admin {
 	 */
 	private function current_page_slug() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen routing only; no data is saved.
-		if ( ! isset( $_GET['page'] ) ) {
+		if ( ! isset( $_GET['page'] ) || ! is_string( $_GET['page'] ) ) {
 			return '';
 		}
 
