@@ -6,7 +6,7 @@ on:
       - main
   push:
     branches:
-      - feature/admin-dashboard-v1
+      - 'feature/**'
 
 jobs:
   php-lint:
