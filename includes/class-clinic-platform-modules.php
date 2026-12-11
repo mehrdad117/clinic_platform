@@ -87,8 +87,8 @@ class Clinic_Platform_Modules {
 	private static function defaults() {
 		return array(
 			'patients'     => array(
-				'label'       => __( 'Patients', 'clinic-platform' ),
-				'menu_slug'   => 'clinic-platform-patients',
+				'label'       => __( 'Clients', 'clinic-platform' ),
+				'menu_slug'   => 'clinic-platform-clients',
 				'summary'     => __( 'Manage client contact and administrative workflow records in the private client register.', 'clinic-platform' ),
 				'admin_note'  => __( 'Only minimal administrative contact details are stored. Clinical records and health information are excluded.', 'clinic-platform' ),
 				'public_note' => __( 'Client-facing accounts and secure clinical records are not part of this module.', 'clinic-platform' ),
