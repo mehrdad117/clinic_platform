@@ -20,7 +20,8 @@ A WordPress foundation for a multidisciplinary, hybrid clinic. The current relea
 - Separate **Delivery Modes** classification (for example: Online, In person, or Hybrid).
 - Public service listing shortcode: `[clinic_services]` (optional `limit` attribute, maximum 48).
 - Existing `[clinic_platform]` placeholder shortcode.
-- No patient records, clinical notes, appointments, billing records, or other sensitive clinical data are created or stored.
+- Private client administration register for minimal contact and workflow details; it is not a clinical record system.
+- No diagnoses, symptoms, assessments, treatment notes, medication, or other clinical data are collected by the client register.
 
 ## Classification model
 
@@ -64,6 +65,25 @@ In the directory, search by name or profile text, filter by status, specialty, o
 
 Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not manage schedules, availability, contracts, payments, or appointment assignment.
 
+
+## Managing client administration
+
+In WordPress Admin, open **Clinic Platform → Clients**.
+
+The register is limited to basic operational coordination:
+1. Client name (used as the WordPress record title).
+2. Automatically assigned internal reference code.
+3. Email and/or phone contact details.
+4. Country or region.
+5. Preferred language and contact channel.
+6. Relationship status: New inquiry, Active, Inactive, or Archived.
+7. Optional referral source.
+8. A simple operational flag indicating whether permission to contact through the selected channel has been confirmed.
+
+The list can be searched by record title, filtered by relationship status, and sorted by internal code, language, or status. Access is restricted to WordPress users with `manage_options`; records are not public and are not exposed through the WordPress REST API.
+
+**Important privacy boundary:** this implementation is an administrative prototype, not a production-ready patient database. Do not enter real client information until the hosting environment, encryption at rest, access roles, audit trails, backups, retention/deletion procedures, privacy notices, cross-border data handling, and applicable legal requirements have been independently reviewed. The contact-permission checkbox is only an operational reminder; it is not a legally sufficient consent-management system. Never store diagnoses, symptoms, assessment results, treatment notes, medication, identity numbers, or clinical documents in this module.
+
 ## Displaying the public catalog
 
 Create or edit a WordPress page and add:
@@ -82,6 +102,6 @@ Only published service descriptions are displayed. The shortcode does not displa
 
 ## Important boundaries
 
-This is an early platform foundation, not a production-ready clinical record system. Do not enter real patient information, clinical notes, assessment results, or treatment details. Authentication roles, consent, privacy, retention, audit logging, backups, and applicable legal requirements must be designed and reviewed before patient-facing accounts or clinical records are introduced.
+This is an early platform foundation, not a production-ready clinical record system. Do not enter real patient information, clinical notes, assessment results, or treatment details. The client administration register must also remain test-only until the privacy and security controls listed above are reviewed. Authentication roles, consent, privacy, retention, audit logging, backups, and applicable legal requirements must be designed and reviewed before patient-facing accounts or clinical records are introduced.
 
 Multilingual service content should be implemented with a deliberate translation workflow (for example, a compatible multilingual WordPress plugin) before publishing both language versions. The current dashboard language toggle changes only the dashboard interface.
