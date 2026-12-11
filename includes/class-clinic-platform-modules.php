@@ -95,10 +95,10 @@ class Clinic_Platform_Modules {
 				'is_public'   => true,
 			),
 			'therapists'   => array(
-				'label'       => __( 'Therapists', 'clinic-platform' ),
+				'label'       => __( 'Professionals', 'clinic-platform' ),
 				'menu_slug'   => 'clinic-platform-therapists',
-				'summary'     => __( 'Therapist profiles, specialties, and schedules will be managed here in a later stage.', 'clinic-platform' ),
-				'admin_note'  => __( 'Therapist records are not stored in this version.', 'clinic-platform' ),
+				'summary'     => __( 'Manage the clinic team, professional roles, qualifications, languages, specialties, and operational status.', 'clinic-platform' ),
+				'admin_note'  => __( 'Private professional profiles are stored internally. Availability and appointment assignment are planned for a later stage.', 'clinic-platform' ),
 				'public_note' => __( 'Therapist introductions will be added here in a later stage.', 'clinic-platform' ),
 				'is_public'   => true,
 			),
