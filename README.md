@@ -22,6 +22,8 @@ A WordPress foundation for a multidisciplinary, hybrid clinic. The current relea
 - Existing `[clinic_platform]` placeholder shortcode.
 - Private client administration register for minimal contact and workflow details; it is not a clinical record system.
 - No diagnoses, symptoms, assessments, treatment notes, medication, or other clinical data are collected by the client register.
+- Private appointment administration linking an existing client, active professional, published service, date/time, duration, delivery mode, and status.
+- Appointment overlap checks for the same client or professional across pending/confirmed appointments, using the WordPress site timezone.
 
 ## Classification model
 
@@ -63,7 +65,7 @@ For each professional:
 
 In the directory, search by name or profile text, filter by status, specialty, or delivery mode, and sort the role or status columns when needed.
 
-Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not manage schedules, availability, contracts, payments, or appointment assignment.
+Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not manage schedules, availability, contracts, or payments; appointment assignment is handled by the separate appointment workspace.
 
 
 ## Managing client administration
@@ -83,6 +85,24 @@ The register is limited to basic operational coordination:
 The list can be searched by record title, filtered by relationship status, and sorted by internal code, language, or status. Access is restricted to WordPress users with `manage_options`; records are not public and are not exposed through the WordPress REST API.
 
 **Important privacy boundary:** this implementation is an administrative prototype, not a production-ready patient database. Do not enter real client information until the hosting environment, encryption at rest, access roles, audit trails, backups, retention/deletion procedures, privacy notices, cross-border data handling, and applicable legal requirements have been independently reviewed. The contact-permission checkbox is only an operational reminder; it is not a legally sufficient consent-management system. Never store diagnoses, symptoms, assessment results, treatment notes, medication, identity numbers, or clinical documents in this module.
+
+
+## Managing appointments
+
+In WordPress Admin, open **Clinic Platform → Appointments**.
+
+Each appointment connects:
+1. An existing client record (inactive and archived clients cannot be assigned).
+2. An active professional.
+3. A published service.
+4. A local site date and start time.
+5. A duration from 15 to 240 minutes.
+6. A delivery mode assigned to the service and, when the professional has delivery modes configured, also assigned to that professional.
+7. An operational status: Pending confirmation, Confirmed, Completed, Cancelled, or No-show.
+
+The appointment list supports status and date filters, and sortable date/status columns. Pending and confirmed appointments are checked for overlapping time ranges against both the selected professional and the selected client. Cancelled, completed, and no-show appointments do not block a time slot. Appointments must end before midnight. All scheduling calculations use the WordPress site's configured timezone; set that timezone correctly under **Settings → General** before testing.
+
+This is an internal administrative scheduler, not a public booking engine. It does not yet support recurring availability, public self-booking, calendar synchronization, reminders, telehealth links, payments, deposits, rescheduling workflows, or clinical notes. Overlap checking is application-level and does not provide database-level atomic locking against simultaneous external requests. Do not use it for live public bookings until concurrency protection, role separation, audit logging, notification delivery, privacy/security review, and real-world timezone/DST testing are completed.
 
 ## Displaying the public catalog
 
