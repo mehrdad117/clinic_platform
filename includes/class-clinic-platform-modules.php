@@ -89,9 +89,9 @@ class Clinic_Platform_Modules {
 			'patients'     => array(
 				'label'       => __( 'Patients', 'clinic-platform' ),
 				'menu_slug'   => 'clinic-platform-patients',
-				'summary'     => __( 'Patient records will be managed here in a later stage.', 'clinic-platform' ),
-				'admin_note'  => __( 'No patient information is collected or stored in this version.', 'clinic-platform' ),
-				'public_note' => __( 'A patient area will be added here in a later stage.', 'clinic-platform' ),
+				'summary'     => __( 'Manage client contact and administrative workflow records in the private client register.', 'clinic-platform' ),
+				'admin_note'  => __( 'Only minimal administrative contact details are stored. Clinical records and health information are excluded.', 'clinic-platform' ),
+				'public_note' => __( 'Client-facing accounts and secure clinical records are not part of this module.', 'clinic-platform' ),
 				'is_public'   => true,
 			),
 			'therapists'   => array(
