@@ -11,7 +11,9 @@ A WordPress foundation for a multidisciplinary, hybrid clinic. The current relea
 
 - Bilingual-ready admin dashboard (Persian/English presentation toggle).
 - Service catalog managed as a dedicated WordPress content type.
-- Private professional directory with role, qualifications, working languages, specialty assignments, and active/inactive status.
+- Private professional directory with profile photo, internal biography and summary, professional role, verified qualifications, working languages, specialty assignments, delivery modes, and active/inactive status.
+- Professional directory includes searchable records, status/specialty/delivery-mode filters, sortable role/status columns, and a responsive editor layout.
+- Professional admin labels and field guidance follow the WordPress admin locale (Persian RTL or English LTR).
 - Professional profiles are restricted to users with the WordPress `manage_options` capability and are excluded from public queries and the REST API.
 - Professional specialty and delivery-mode assignments reuse the service catalog's controlled taxonomies.
 - Independent hierarchical classification by **Specialty**, **Condition & Population**, and **Intervention**.
@@ -59,7 +61,7 @@ For each professional:
 6. Optionally add a profile image for internal identification.
 7. Set the operational status to Active or Inactive. Inactive profiles remain available for historical reference but should not be assigned to new work.
 
-Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not yet manage schedules, availability, contracts, payments, or appointment assignment.
+Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not yet manage schedules, availability, contracts, payments, or appointment assignment.
 
 ## Displaying the public catalog
 
