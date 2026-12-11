@@ -127,7 +127,7 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
-	false !== strpos( $dashboard, "'page' => $page_slug" ),
+	false !== strpos( $dashboard, '\'page\' => $page_slug' ),
 	'Language switching preserves the currently open admin workspace.'
 );
 
