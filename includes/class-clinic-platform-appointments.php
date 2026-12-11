@@ -141,17 +141,29 @@ class Clinic_Platform_Appointments {
 		$clients = $this->options_for_post_type( Clinic_Platform_Clients::POST_TYPE );
 		$professionals = $this->options_for_post_type( Clinic_Platform_Professionals::POST_TYPE );
 		$services = $this->options_for_post_type( Clinic_Platform_Service_Catalog::POST_TYPE, 'publish' );
-		$service_modes = $service_id ? wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY ) : array();
-		$professional_modes = $professional_id ? wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY ) : array();
+		$all_modes = get_terms(
+			array(
+				'taxonomy' => Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
+				'hide_empty' => false,
+			)
+		);
 		$mode_terms = array();
-		if ( ! is_wp_error( $service_modes ) ) {
-			foreach ( $service_modes as $term ) {
+		if ( ! is_wp_error( $all_modes ) ) {
+			foreach ( $all_modes as $term ) {
 				$mode_terms[ $term->term_id ] = $term;
 			}
 		}
-		if ( ! is_wp_error( $professional_modes ) && ! empty( $professional_modes ) && ! empty( $mode_terms ) ) {
-			$professional_mode_ids = wp_list_pluck( $professional_modes, 'term_id' );
-			$mode_terms = array_intersect_key( $mode_terms, array_flip( $professional_mode_ids ) );
+		if ( $service_id ) {
+			$service_mode_ids = wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
+			if ( ! is_wp_error( $service_mode_ids ) ) {
+				$mode_terms = array_intersect_key( $mode_terms, array_flip( array_map( 'absint', $service_mode_ids ) ) );
+			}
+		}
+		if ( $professional_id ) {
+			$professional_mode_ids = wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
+			if ( ! is_wp_error( $professional_mode_ids ) && ! empty( $professional_mode_ids ) ) {
+				$mode_terms = array_intersect_key( $mode_terms, array_flip( array_map( 'absint', $professional_mode_ids ) ) );
+			}
 		}
 		?>
 		<div class="cp-appointment-form">
@@ -311,6 +323,11 @@ class Clinic_Platform_Appointments {
 		}
 		if ( ! $this->valid_date_time( $date, $time ) || ! in_array( $duration, array( 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240 ), true ) ) {
 			$this->fail_save( $post_id, $this->copy( 'Enter a valid date, time, and duration.', 'تاریخ، ساعت و مدت معتبر وارد کنید.' ) );
+			return;
+		}
+		$start_for_day = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $date . ' ' . $time, wp_timezone() );
+		if ( ! $start_for_day || $start_for_day->modify( '+' . $duration . ' minutes' )->format( 'Y-m-d' ) !== $date ) {
+			$this->fail_save( $post_id, $this->copy( 'The appointment must end before midnight. Split overnight work into separate appointments.', 'نوبت باید پیش از نیمه‌شب پایان یابد؛ فعالیت شبانه را به نوبت‌های جدا تقسیم کنید.' ) );
 			return;
 		}
 		$allowed_statuses = array( 'pending', 'confirmed', 'completed', 'cancelled', 'no_show' );
