@@ -170,4 +170,55 @@ clinic_platform_assert(
 	'The dashboard routes the Professionals workspace to its actual directory.'
 );
 
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'render_list_filters' )
+		&& false !== strpos( $professionals, 'professional_status' )
+		&& false !== strpos( $professionals, 'filter_admin_query' ),
+	'Professional directory supports status filtering and scoped admin query filtering.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'SPECIALTY_TAXONOMY' )
+		&& false !== strpos( $professionals, 'MODE_TAXONOMY' )
+		&& false !== strpos( $professionals, 'tax_query' ),
+	'Professional directory can be filtered by shared specialty and delivery mode.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'sortable_columns' )
+		&& false !== strpos( $professionals, 'professional_role' )
+		&& false !== strpos( $professionals, 'professional_status' ),
+	'Professional directory exposes sortable role and status columns.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'render_bio_guidance' )
+		&& false !== strpos( $professionals, 'META_CREDENTIALS' )
+		&& false !== strpos( $professionals, 'META_LANGUAGES' ),
+	'Professional editor explains biography, qualifications, and working-language fields.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, "'public'              => false" )
+		&& false !== strpos( $professionals, "'show_in_rest'        => false" )
+		&& false !== strpos( $professionals, 'wp_verify_nonce' ),
+	'Expanded directory keeps private post settings and nonce-protected metadata writes.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, 'is_rtl()' )
+		&& false !== strpos( $professionals, 'متخصصان' )
+		&& false !== strpos( $professionals, 'Professional profile' ),
+	'Professional management labels support Persian and English admin locales.'
+);
+
+$admin_css = file_get_contents( $root . '/admin/css/admin.css' );
+clinic_platform_assert(
+	false !== strpos( $admin_css, '.cp-professional-form__grid' )
+		&& false !== strpos( $admin_css, '.cp-professional-status.is-active' )
+		&& false !== strpos( $admin_css, '@media(max-width:782px)' ),
+	'Professional editor and directory include responsive visual styling.'
+);
+
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
