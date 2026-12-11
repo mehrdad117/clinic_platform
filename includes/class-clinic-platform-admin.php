@@ -9,25 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Registers the Clinic Platform admin menu.
- *
- * These screens are read-only. Future forms that change data need a
- * capability check, a nonce verified with check_admin_referer() or
- * wp_verify_nonce(), sanitized input, and escaped output.
- */
 class Clinic_Platform_Admin {
 
-	/** @var string[] */
 	private $page_hooks = array();
 
-	/** Hooks admin registration. */
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 	}
 
-	/** Adds the top-level menu and one submenu per module. */
 	public function register_menu() {
 		$capability = Clinic_Platform::CAPABILITY;
 
@@ -55,10 +45,9 @@ class Clinic_Platform_Admin {
 		);
 
 		foreach ( Clinic_Platform_Modules::all() as $module_id => $module ) {
-			if ( in_array( $module_id, array( 'services', 'therapists' ), true ) ) {
+			if ( in_array( $module_id, array( 'services', 'therapists', 'patients' ), true ) ) {
 				continue;
 			}
-
 			$this->remember_hook(
 				add_submenu_page(
 					Clinic_Platform::MENU_SLUG,
@@ -72,12 +61,6 @@ class Clinic_Platform_Admin {
 		}
 	}
 
-	/**
-	 * Enqueues admin styles on Clinic Platform and service taxonomy screens.
-	 *
-	 * @param string $hook_suffix Current admin page hook.
-	 * @return void
-	 */
 	public function enqueue_assets( $hook_suffix ) {
 		if ( ! in_array( $hook_suffix, $this->page_hooks, true ) ) {
 			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -85,23 +68,18 @@ class Clinic_Platform_Admin {
 				return;
 			}
 
-			$is_service_screen = (
-				isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type
-			);
-			$is_professional_screen = (
-				isset( $screen->post_type ) && Clinic_Platform_Professionals::POST_TYPE === $screen->post_type
-			);
+			$is_service_screen = isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type;
+			$is_professional_screen = isset( $screen->post_type ) && Clinic_Platform_Professionals::POST_TYPE === $screen->post_type;
+			$is_client_screen = isset( $screen->post_type ) && Clinic_Platform_Clients::POST_TYPE === $screen->post_type;
 			$service_taxonomies = array(
 				Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY,
 				Clinic_Platform_Service_Catalog::CONDITION_TAXONOMY,
 				Clinic_Platform_Service_Catalog::INTERVENTION_TAXONOMY,
 				Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
 			);
-			$is_service_taxonomy_screen = (
-				isset( $screen->taxonomy ) && in_array( $screen->taxonomy, $service_taxonomies, true )
-			);
+			$is_service_taxonomy_screen = isset( $screen->taxonomy ) && in_array( $screen->taxonomy, $service_taxonomies, true );
 
-			if ( ! $is_service_screen && ! $is_professional_screen && ! $is_service_taxonomy_screen ) {
+			if ( ! $is_service_screen && ! $is_professional_screen && ! $is_client_screen && ! $is_service_taxonomy_screen ) {
 				return;
 			}
 		}
@@ -114,7 +92,6 @@ class Clinic_Platform_Admin {
 		);
 	}
 
-	/** Renders the dashboard or a single placeholder section. */
 	public function render_page() {
 		if ( ! current_user_can( Clinic_Platform::CAPABILITY ) ) {
 			wp_die(
@@ -124,10 +101,10 @@ class Clinic_Platform_Admin {
 			);
 		}
 
-		$modules     = Clinic_Platform_Modules::all();
-		$page_slug   = $this->current_page_slug();
-		$is_overview = ( Clinic_Platform::MENU_SLUG === $page_slug );
-		$current_id  = '';
+		$modules = Clinic_Platform_Modules::all();
+		$page_slug = $this->current_page_slug();
+		$is_overview = Clinic_Platform::MENU_SLUG === $page_slug;
+		$current_id = '';
 
 		if ( ! $is_overview ) {
 			foreach ( $modules as $module_id => $module ) {
@@ -136,7 +113,6 @@ class Clinic_Platform_Admin {
 					break;
 				}
 			}
-
 			if ( '' === $current_id ) {
 				wp_die(
 					esc_html__( 'This Clinic Platform screen is not available.', 'clinic-platform' ),
@@ -147,62 +123,52 @@ class Clinic_Platform_Admin {
 		}
 
 		$sections = array();
-
 		foreach ( $modules as $module_id => $module ) {
 			if ( ! $is_overview && $current_id !== $module_id ) {
 				continue;
 			}
-
+			$url = add_query_arg( array( 'page' => $module['menu_slug'] ), admin_url( 'admin.php' ) );
+			if ( 'services' === $module_id ) {
+				$url = admin_url( 'edit.php?post_type=clinic_service' );
+			} elseif ( 'therapists' === $module_id ) {
+				$url = admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE );
+			} elseif ( 'patients' === $module_id ) {
+				$url = admin_url( 'edit.php?post_type=' . Clinic_Platform_Clients::POST_TYPE );
+			}
 			$sections[] = array(
-				'id'         => $module_id,
-				'label'      => $module['label'],
-				'summary'    => $module['summary'],
+				'id' => $module_id,
+				'label' => $module['label'],
+				'summary' => $module['summary'],
 				'admin_note' => $module['admin_note'],
-				'url'        => ( 'services' === $module_id )
-					? admin_url( 'edit.php?post_type=clinic_service' )
-					: ( ( 'therapists' === $module_id )
-						? admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE )
-						: add_query_arg(
-						array( 'page' => $module['menu_slug'] ),
-						admin_url( 'admin.php' )
-					) ),
+				'url' => $url,
 			);
 		}
 
 		if ( $is_overview ) {
 			$page_title = __( 'Clinic Platform', 'clinic-platform' );
-			$intro      = __( 'Welcome to Clinic Platform. This dashboard is the starting point for patients, therapists, appointments, services, and settings. Each area below is a placeholder for a later stage. This version does not create database tables or store patient information.', 'clinic-platform' );
+			$intro = __( 'Welcome to Clinic Platform. Manage services, professionals, and client administration from one workspace. Clinical records are not part of this module.', 'clinic-platform' );
 		} else {
 			$page_title = $modules[ $current_id ]['label'];
-			$intro      = trim( $modules[ $current_id ]['summary'] . ' ' . $modules[ $current_id ]['admin_note'] );
+			$intro = trim( $modules[ $current_id ]['summary'] . ' ' . $modules[ $current_id ]['admin_note'] );
 		}
 
-		$dashboard_url = add_query_arg(
-			array( 'page' => Clinic_Platform::MENU_SLUG ),
-			admin_url( 'admin.php' )
-		);
-
+		$dashboard_url = add_query_arg( array( 'page' => Clinic_Platform::MENU_SLUG ), admin_url( 'admin.php' ) );
 		$template = CLINIC_PLATFORM_PATH . 'admin/views/dashboard.php';
-
 		if ( ! is_readable( $template ) ) {
 			return;
 		}
-
 		include $template;
 	}
 
-	/** Reads the current admin page slug. */
 	private function current_page_slug() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen routing only; no data is saved.
 		if ( ! isset( $_GET['page'] ) || ! is_string( $_GET['page'] ) ) {
 			return '';
 		}
-
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen routing only; no data is saved.
 		return sanitize_key( wp_unslash( $_GET['page'] ) );
 	}
 
-	/** Stores a menu hook when WordPress successfully registers the page. */
 	private function remember_hook( $hook ) {
 		if ( is_string( $hook ) && '' !== $hook ) {
 			$this->page_hooks[] = $hook;
