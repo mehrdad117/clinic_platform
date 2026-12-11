@@ -54,14 +54,15 @@ In WordPress Admin, open **Clinic Platform → Professionals**.
 
 For each professional:
 1. Use the post title for the professional's name.
-2. Use the main content editor for an internal professional biography or profile description.
-3. Use the excerpt for a concise internal summary.
-4. Add a professional role/title, verified qualifications, and working languages in **Professional Details**.
+2. Add a profile photo using the Featured Image panel.
+3. Use the main editor for an internal professional biography and the excerpt for a concise internal summary.
+4. Add a professional role/title, verified qualifications, and working languages in **Professional Profile**.
 5. Assign one or more Specialties and Delivery Modes using the shared classification panels.
-6. Optionally add a profile image for internal identification.
-7. Set the operational status to Active or Inactive. Inactive profiles remain available for historical reference but should not be assigned to new work.
+6. Set the operational status to Active or Inactive. Inactive profiles remain available for historical reference but should not be assigned to new work.
 
-Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not yet manage schedules, availability, contracts, payments, or appointment assignment.
+In the directory, search by name or profile text, filter by status, specialty, or delivery mode, and sort the role or status columns when needed.
+
+Professional profiles are private operational records. They are not published as public profile pages and are not exposed through the WordPress REST API. The directory and editor are designed for internal team administration; the bilingual interface follows the WordPress administrator language, not the separate dashboard presentation toggle. Do not enter identity numbers, license numbers, patient details, clinical notes, or other sensitive information in this prototype. The module does not manage schedules, availability, contracts, payments, or appointment assignment.
 
 ## Displaying the public catalog
 
