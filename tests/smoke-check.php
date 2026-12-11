@@ -296,7 +296,7 @@ clinic_platform_assert(
 clinic_platform_assert(
 	false !== strpos( $appointments, 'META_STATUS' )
 		&& false !== strpos( $appointments, 'render_list_filters' )
-		&& false !== strpos( $appointments, 'appt_date' ),
+		&& false !== strpos( $appointments, 'clinic_appointment_date' ),
 	'Appointment directory supports lifecycle statuses and date/status filtering.'
 );
 clinic_platform_assert(
