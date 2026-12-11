@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Clinic Platform
- * Description:       Multidisciplinary clinic platform foundation with a public service catalog. Patient records and clinical notes are not included.
- * Version:           0.7.0
+ * Description:       Multidisciplinary clinic platform foundation with a public service catalog and private administrative directories.
+ * Version:           0.8.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Clinic Platform
@@ -22,7 +22,7 @@ if ( defined( 'CLINIC_PLATFORM_VERSION' ) ) {
 	return;
 }
 
-define( 'CLINIC_PLATFORM_VERSION', '0.7.0' );
+define( 'CLINIC_PLATFORM_VERSION', '0.8.0' );
 define( 'CLINIC_PLATFORM_FILE', __FILE__ );
 define( 'CLINIC_PLATFORM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLINIC_PLATFORM_URL', plugin_dir_url( __FILE__ ) );
