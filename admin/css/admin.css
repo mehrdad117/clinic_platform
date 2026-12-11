@@ -131,3 +131,40 @@
 .clinic-professional-admin .postbox-header h2{font-size:12px;font-weight:700}
 @media(max-width:1100px){.clinic-professional-admin #poststuff #post-body.columns-2{margin-inline-end:0}.clinic-professional-admin #postbox-container-1{float:none;width:100%;margin-inline-start:0}.clinic-professional-admin #postbox-container-2{float:none;width:100%}}
 @media(max-width:782px){.cp-professional-form__grid{grid-template-columns:1fr}.cp-professional-field--wide{grid-column:auto}.clinic-professional-admin .wp-list-table{min-width:900px}.cp-professional-directory-intro{margin-top:12px!important}}
+
+
+/* Private client administration register. */
+.cp-client-form{max-width:980px;padding:4px 2px 8px}
+.cp-client-form__notice{padding:14px 17px;margin:8px 0 15px;border:1px solid #f0dfbd;border-inline-start:4px solid #c28a35;border-radius:9px;background:#fffaf0}
+.cp-client-form__notice strong{display:block;color:#78551e;font-size:13px;margin-bottom:5px}
+.cp-client-form__notice p{margin:0;color:#796b54;font-size:12px;line-height:1.75}
+.cp-client-form__meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;margin-bottom:14px;border:1px solid #e2eae8;border-radius:8px;background:#f7faf9;color:#718187;font-size:11px}
+.cp-client-form__meta strong{color:#287d78;font-size:12px}
+.cp-client-form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cp-client-field{min-width:0;padding:14px;border:1px solid #e5ecea;border-radius:9px;background:#fff}
+.cp-client-field--wide{grid-column:1/-1}
+.cp-client-field label{display:block;margin:0 0 8px;color:#243b40;font-size:12px;font-weight:700}
+.cp-client-field input:not([type=checkbox]),.cp-client-field select{width:100%;max-width:100%;min-height:39px;border:1px solid #d8e2df;border-radius:6px;box-shadow:none}
+.cp-client-field input:focus,.cp-client-field select:focus{border-color:#287d78;box-shadow:0 0 0 1px #287d78}
+.cp-client-field--permission label{display:flex;align-items:flex-start;gap:9px;line-height:1.7}
+.cp-client-field--permission input{margin-top:3px}
+.cp-client-field .description{margin:7px 0 0;color:#7a898a;font-size:11px;line-height:1.65}
+.cp-client-directory-intro{margin:16px 0 14px!important;padding:14px 18px!important;border:1px solid #f0dfbd!important;border-inline-start:4px solid #c28a35!important;border-radius:9px;background:#fffaf0!important;box-shadow:none!important}
+.cp-client-directory-intro:before{display:none}
+.cp-client-directory-intro strong{display:block;color:#78551e;font-size:14px;margin-bottom:4px}
+.cp-client-directory-intro p{margin:0;color:#796b54;font-size:12px;line-height:1.7}
+.clinic-client-admin .wp-list-table{border:1px solid #e4ecea;border-radius:10px;overflow:hidden;background:#fff}
+.clinic-client-admin .wp-list-table thead th,.clinic-client-admin .wp-list-table tfoot th{background:#f7faf9;color:#52686b;font-weight:650}
+.clinic-client-admin .wp-list-table td,.clinic-client-admin .wp-list-table th{vertical-align:middle}
+.clinic-client-admin .column-client_code{width:145px}
+.clinic-client-admin .column-client_language{width:100px}
+.clinic-client-admin .column-client_status{width:140px}
+.clinic-client-admin .column-client_permission{width:145px}
+.clinic-client-admin .column-client_contact{min-width:190px}
+.cp-client-status,.cp-client-permission{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.cp-client-status.is-inquiry{background:#fff4e5;color:#93651f}
+.cp-client-status.is-active{background:#e8f4ee;color:#28734f}
+.cp-client-status.is-inactive,.cp-client-status.is-archived{background:#f0f1f1;color:#69777a}
+.cp-client-permission.is-yes{background:#e8f4ee;color:#28734f}
+.cp-client-permission.is-no{background:#f0f1f1;color:#69777a}
+@media(max-width:782px){.cp-client-form__grid{grid-template-columns:1fr}.cp-client-field--wide{grid-column:auto}.clinic-client-admin .wp-list-table{min-width:780px}.cp-client-form__meta{align-items:flex-start;flex-direction:column}}
