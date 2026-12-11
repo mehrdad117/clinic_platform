@@ -127,7 +127,7 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
-	false !== strpos( $dashboard, "'page' => $page_slug" ),
+	false !== strpos( $dashboard, '\'page\' => $page_slug' ),
 	'Language switching preserves the currently open admin workspace.'
 );
 
@@ -219,6 +219,50 @@ clinic_platform_assert(
 		&& false !== strpos( $admin_css, '.cp-professional-status.is-active' )
 		&& false !== strpos( $admin_css, '@media(max-width:782px)' ),
 	'Professional editor and directory include responsive visual styling.'
+);
+
+
+
+$clients_path = $root . '/includes/class-clinic-platform-clients.php';
+$clients = file_get_contents( $clients_path );
+clinic_platform_assert( false !== $clients, 'Client registry controller is readable.' );
+clinic_platform_assert(
+	false !== strpos( $clients, "const POST_TYPE = 'clinic_client'" )
+		&& false !== strpos( $clients, "'public'              => false" )
+		&& false !== strpos( $clients, "'show_in_rest'        => false" )
+		&& false !== strpos( $clients, "'supports'            => array( 'title' )" ),
+	'Client register is private, excluded from REST, and does not expose public content fields.'
+);
+clinic_platform_assert(
+	false !== strpos( $clients, 'wp_verify_nonce' )
+		&& false !== strpos( $clients, "current_user_can( 'edit_post', \$post_id )" )
+		&& false !== strpos( $clients, 'sanitize_email' )
+		&& false !== strpos( $clients, 'sanitize_text_field' ),
+	'Client fields are nonce-protected, permission-checked, and sanitized.'
+);
+clinic_platform_assert(
+	false !== strpos( $clients, 'META_PERMISSION' )
+		&& false !== strpos( $clients, 'META_STATUS' )
+		&& false !== strpos( $clients, 'META_CODE' )
+		&& false !== strpos( $clients, 'render_list_filters' ),
+	'Client registry includes a reference code, contact-permission flag, statuses, and list filters.'
+);
+clinic_platform_assert(
+	false !== strpos( $clients, 'Do not enter diagnoses' )
+		&& false !== strpos( $clients, 'not a clinical record system' )
+		&& false !== strpos( $clients, 'publicly_queryable' ),
+	'Client editor explicitly excludes clinical data and public access.'
+);
+clinic_platform_assert(
+	false !== strpos( $admin, 'Clinic_Platform_Clients::POST_TYPE' )
+		&& false !== strpos( $admin, '$is_client_screen' ),
+	'Client directory is routed from the dashboard and receives its own admin styling.'
+);
+clinic_platform_assert(
+	false !== strpos( $admin_css, '.cp-client-form__grid' )
+		&& false !== strpos( $admin_css, '.cp-client-status.is-active' )
+		&& false !== strpos( $admin_css, '@media(max-width:782px)' ),
+	'Client editor and directory include responsive visual styling.'
 );
 
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
