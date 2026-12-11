@@ -13,53 +13,69 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Registers and manages internal professional profiles.
  *
  * Profiles are private operational records. They are not exposed through
- * public queries or the REST API, and this module does not manage availability,
- * appointments, patient records, or clinical notes.
+ * public queries or the REST API. Scheduling, contracts, payments, patient
+ * records, and clinical notes belong to separate future modules.
  */
 class Clinic_Platform_Professionals {
 
-	/** Professional post type key. */
 	const POST_TYPE = 'clinic_professional';
 
-	/** Meta keys used by the professional profile editor. */
 	const META_TITLE       = '_clinic_professional_title';
 	const META_CREDENTIALS = '_clinic_professional_credentials';
 	const META_LANGUAGES   = '_clinic_professional_languages';
 	const META_STATUS      = '_clinic_professional_status';
 
-	/** Nonce action and field. */
 	const NONCE_ACTION = 'clinic_professional_save_profile';
 	const NONCE_NAME   = 'clinic_professional_profile_nonce';
 
-	/** Registers hooks. */
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_type' ), 4 );
 		add_action( 'add_meta_boxes', array( $this, 'register_meta_boxes' ) );
+		add_action( 'edit_form_after_title', array( $this, 'render_bio_guidance' ) );
 		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'save_profile' ), 10, 2 );
+
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( $this, 'filter_columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( $this, 'render_column' ), 10, 2 );
+		add_filter( 'manage_edit-' . self::POST_TYPE . '_sortable_columns', array( $this, 'sortable_columns' ) );
+		add_action( 'restrict_manage_posts', array( $this, 'render_list_filters' ) );
+		add_action( 'pre_get_posts', array( $this, 'filter_admin_query' ) );
+		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
+		add_action( 'admin_notices', array( $this, 'render_directory_intro' ) );
 	}
 
-	/** Registers a private, admin-managed professional post type. */
+	/**
+	 * Returns concise interface copy in the current WordPress admin direction.
+	 *
+	 * @param string $english English copy.
+	 * @param string $persian Persian copy.
+	 * @return string
+	 */
+	private function copy( $english, $persian ) {
+		return is_rtl() ? $persian : $english;
+	}
+
+	/** Registers a private, administrator-managed professional post type. */
 	public function register_post_type() {
 		$labels = array(
-			'name'               => __( 'Professionals', 'clinic-platform' ),
-			'singular_name'      => __( 'Professional', 'clinic-platform' ),
-			'menu_name'          => __( 'Professionals', 'clinic-platform' ),
-			'add_new'            => __( 'Add New', 'clinic-platform' ),
-			'add_new_item'       => __( 'Add New Professional', 'clinic-platform' ),
-			'edit_item'          => __( 'Edit Professional', 'clinic-platform' ),
-			'new_item'           => __( 'New Professional', 'clinic-platform' ),
-			'view_item'          => __( 'View Professional', 'clinic-platform' ),
-			'search_items'       => __( 'Search Professionals', 'clinic-platform' ),
-			'not_found'          => __( 'No professionals found.', 'clinic-platform' ),
-			'not_found_in_trash' => __( 'No professionals found in Trash.', 'clinic-platform' ),
-			'all_items'          => __( 'All Professionals', 'clinic-platform' ),
+			'name'                  => $this->copy( 'Professionals', 'متخصصان' ),
+			'singular_name'         => $this->copy( 'Professional', 'متخصص' ),
+			'menu_name'             => $this->copy( 'Professionals', 'متخصصان' ),
+			'name_admin_bar'        => $this->copy( 'Professional', 'متخصص' ),
+			'add_new'               => $this->copy( 'Add New', 'افزودن متخصص' ),
+			'add_new_item'          => $this->copy( 'Add New Professional', 'افزودن متخصص جدید' ),
+			'edit_item'             => $this->copy( 'Edit Professional', 'ویرایش متخصص' ),
+			'new_item'              => $this->copy( 'New Professional', 'متخصص جدید' ),
+			'view_item'             => $this->copy( 'View Professional', 'مشاهده متخصص' ),
+			'search_items'          => $this->copy( 'Search Professionals', 'جست‌وجوی متخصصان' ),
+			'not_found'             => $this->copy( 'No professionals found.', 'متخصصی پیدا نشد.' ),
+			'not_found_in_trash'    => $this->copy( 'No professionals found in Trash.', 'متخصصی در زباله‌دان نیست.' ),
+			'all_items'             => $this->copy( 'All Professionals', 'همه متخصصان' ),
+			'featured_image'        => $this->copy( 'Profile photo', 'تصویر پروفایل' ),
+			'set_featured_image'    => $this->copy( 'Set profile photo', 'انتخاب تصویر پروفایل' ),
+			'remove_featured_image' => $this->copy( 'Remove profile photo', 'حذف تصویر پروفایل' ),
+			'use_featured_image'    => $this->copy( 'Use as profile photo', 'استفاده به‌عنوان تصویر پروفایل' ),
 		);
 
-		// Map primitive capabilities to administrators. Let WordPress generate
-		// the object-level meta capabilities (edit_post, read_post, delete_post)
-		// so map_meta_cap can resolve them correctly for each professional.
 		$capabilities = array(
 			'edit_posts'             => Clinic_Platform::CAPABILITY,
 			'edit_others_posts'      => Clinic_Platform::CAPABILITY,
@@ -78,7 +94,7 @@ class Clinic_Platform_Professionals {
 			self::POST_TYPE,
 			array(
 				'labels'              => $labels,
-				'description'         => __( 'Private operational profiles for clinic professionals.', 'clinic-platform' ),
+				'description'         => $this->copy( 'Private operational profiles for clinic professionals.', 'پروفایل داخلی اعضای تیم کلینیک.' ),
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'show_ui'             => true,
@@ -96,11 +112,11 @@ class Clinic_Platform_Professionals {
 		);
 	}
 
-	/** Adds a profile details box to the professional editor. */
+	/** Adds structured profile fields to the editor. */
 	public function register_meta_boxes() {
 		add_meta_box(
 			'clinic-professional-details',
-			__( 'Professional Details', 'clinic-platform' ),
+			$this->copy( 'Professional profile', 'اطلاعات حرفه‌ای متخصص' ),
 			array( $this, 'render_meta_box' ),
 			self::POST_TYPE,
 			'normal',
@@ -109,7 +125,25 @@ class Clinic_Platform_Professionals {
 	}
 
 	/**
-	 * Renders profile fields.
+	 * Renders guidance for the native biography and summary editors.
+	 *
+	 * @param WP_Post $post Current post.
+	 * @return void
+	 */
+	public function render_bio_guidance( $post ) {
+		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
+			return;
+		}
+		?>
+		<div class="cp-professional-editor-intro">
+			<strong><?php echo esc_html( $this->copy( 'Internal professional biography', 'معرفی داخلی متخصص' ) ); ?></strong>
+			<p><?php echo esc_html( $this->copy( 'Use the main editor for a professional biography and the excerpt for a short internal summary. These details are not published as a public profile.', 'از ویرایشگر اصلی برای معرفی حرفه‌ای و از چکیده برای خلاصه کوتاه داخلی استفاده کنید. این اطلاعات به‌صورت صفحه عمومی منتشر نمی‌شوند.' ) ); ?></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders structured profile fields.
 	 *
 	 * @param WP_Post $post Current professional.
 	 * @return void
@@ -123,36 +157,51 @@ class Clinic_Platform_Professionals {
 		$status             = get_post_meta( $post->ID, self::META_STATUS, true );
 		$status             = in_array( $status, array( 'active', 'inactive' ), true ) ? $status : 'active';
 		?>
-		<div class="clinic-professional-fields">
-			<p>
-				<label for="clinic-professional-title"><strong><?php esc_html_e( 'Professional title / role', 'clinic-platform' ); ?></strong></label>
-				<input class="widefat" type="text" id="clinic-professional-title" name="clinic_professional_title" value="<?php echo esc_attr( $professional_title ); ?>" maxlength="120" />
-				<span class="description"><?php esc_html_e( 'For example: Clinical Psychologist, Cognitive Rehabilitation Specialist, or Neurotherapist.', 'clinic-platform' ); ?></span>
-			</p>
-			<p>
-				<label for="clinic-professional-credentials"><strong><?php esc_html_e( 'Qualifications', 'clinic-platform' ); ?></strong></label>
-				<textarea class="widefat" rows="3" id="clinic-professional-credentials" name="clinic_professional_credentials" maxlength="1000"><?php echo esc_textarea( $credentials ); ?></textarea>
-				<span class="description"><?php esc_html_e( 'Record verified degrees, licenses, and professional qualifications only. Do not enter license or identity numbers in this prototype.', 'clinic-platform' ); ?></span>
-			</p>
-			<p>
-				<label for="clinic-professional-languages"><strong><?php esc_html_e( 'Working languages', 'clinic-platform' ); ?></strong></label>
-				<input class="widefat" type="text" id="clinic-professional-languages" name="clinic_professional_languages" value="<?php echo esc_attr( $languages ); ?>" maxlength="250" />
-				<span class="description"><?php esc_html_e( 'Separate languages with commas, for example: Persian, English.', 'clinic-platform' ); ?></span>
-			</p>
-			<p>
-				<label for="clinic-professional-status"><strong><?php esc_html_e( 'Operational status', 'clinic-platform' ); ?></strong></label>
-				<select id="clinic-professional-status" name="clinic_professional_status">
-					<option value="active" <?php selected( $status, 'active' ); ?>><?php esc_html_e( 'Active', 'clinic-platform' ); ?></option>
-					<option value="inactive" <?php selected( $status, 'inactive' ); ?>><?php esc_html_e( 'Inactive', 'clinic-platform' ); ?></option>
-				</select>
-				<span class="description"><?php esc_html_e( 'Inactive professionals remain in the system for historical reference but should not be assigned to new work.', 'clinic-platform' ); ?></span>
-			</p>
+		<div class="cp-professional-form">
+			<div class="cp-professional-form__intro">
+				<span class="cp-professional-form__eyebrow"><?php echo esc_html( $this->copy( 'TEAM DIRECTORY', 'مدیریت تیم' ) ); ?></span>
+				<p><?php echo esc_html( $this->copy( 'Keep each profile accurate and concise. Use only verified professional information.', 'اطلاعات هر پروفایل را دقیق و مختصر ثبت کنید و فقط از اطلاعات حرفه‌ای تأییدشده استفاده کنید.' ) ); ?></p>
+			</div>
+
+			<div class="cp-professional-form__grid">
+				<div class="cp-professional-field cp-professional-field--wide">
+					<label for="clinic-professional-title"><?php echo esc_html( $this->copy( 'Professional title / role', 'عنوان یا نقش حرفه‌ای' ) ); ?></label>
+					<input class="widefat" type="text" id="clinic-professional-title" name="clinic_professional_title" value="<?php echo esc_attr( is_string( $professional_title ) ? $professional_title : '' ); ?>" maxlength="120" placeholder="<?php echo esc_attr( $this->copy( 'e.g. Clinical Psychologist', 'مثلاً روان‌شناس بالینی' ) ); ?>" />
+					<p class="description"><?php echo esc_html( $this->copy( 'Examples: Clinical Psychologist, Cognitive Rehabilitation Specialist, Neurotherapist.', 'مثال: روان‌شناس بالینی، متخصص توان‌بخشی شناختی، نوروتراپیست.' ) ); ?></p>
+				</div>
+
+				<div class="cp-professional-field cp-professional-field--wide">
+					<label for="clinic-professional-credentials"><?php echo esc_html( $this->copy( 'Verified qualifications', 'مدارک و صلاحیت‌های تأییدشده' ) ); ?></label>
+					<textarea class="widefat" rows="4" id="clinic-professional-credentials" name="clinic_professional_credentials" maxlength="1500" placeholder="<?php echo esc_attr( $this->copy( 'Degrees, relevant training, and verified professional qualifications.', 'مدارک تحصیلی، دوره‌های مرتبط و صلاحیت‌های حرفه‌ای تأییدشده.' ) ); ?>"><?php echo esc_textarea( is_string( $credentials ) ? $credentials : '' ); ?></textarea>
+					<p class="description"><?php echo esc_html( $this->copy( 'Do not enter identity numbers, license numbers, or copies of official documents here.', 'شماره ملی، شماره نظام یا تصویر مدارک هویتی را در این قسمت وارد نکنید.' ) ); ?></p>
+				</div>
+
+				<div class="cp-professional-field">
+					<label for="clinic-professional-languages"><?php echo esc_html( $this->copy( 'Working languages', 'زبان‌های کاری' ) ); ?></label>
+					<input class="widefat" type="text" id="clinic-professional-languages" name="clinic_professional_languages" value="<?php echo esc_attr( is_string( $languages ) ? $languages : '' ); ?>" maxlength="250" placeholder="<?php echo esc_attr( $this->copy( 'Persian, English', 'فارسی، انگلیسی' ) ); ?>" />
+					<p class="description"><?php echo esc_html( $this->copy( 'Separate languages with commas.', 'زبان‌ها را با ویرگول جدا کنید.' ) ); ?></p>
+				</div>
+
+				<div class="cp-professional-field cp-professional-field--status">
+					<label for="clinic-professional-status"><?php echo esc_html( $this->copy( 'Operational status', 'وضعیت همکاری' ) ); ?></label>
+					<select id="clinic-professional-status" name="clinic_professional_status">
+						<option value="active" <?php selected( $status, 'active' ); ?>><?php echo esc_html( $this->copy( 'Active', 'فعال' ) ); ?></option>
+						<option value="inactive" <?php selected( $status, 'inactive' ); ?>><?php echo esc_html( $this->copy( 'Inactive', 'غیرفعال' ) ); ?></option>
+					</select>
+					<p class="description"><?php echo esc_html( $this->copy( 'Inactive profiles are retained for reference and should not be assigned to new work.', 'پروفایل متخصص غیرفعال برای سوابق حفظ می‌شود و نباید به فعالیت جدید تخصیص یابد.' ) ); ?></p>
+				</div>
+			</div>
+
+			<div class="cp-professional-form__footer">
+				<strong><?php echo esc_html( $this->copy( 'Classifications', 'دسته‌بندی‌های حرفه‌ای' ) ); ?></strong>
+				<p><?php echo esc_html( $this->copy( 'Assign specialties and delivery modes in the taxonomy panels. These are shared with the service catalog.', 'تخصص‌ها و شیوه‌های ارائه را از پنل‌های دسته‌بندی انتخاب کنید. این دسته‌بندی‌ها با کاتالوگ خدمات مشترک هستند.' ) ); ?></p>
+			</div>
 		</div>
 		<?php
 	}
 
 	/**
-	 * Validates and saves profile metadata.
+	 * Saves profile metadata after nonce and capability validation.
 	 *
 	 * @param int     $post_id Post ID.
 	 * @param WP_Post $post    Saved post.
@@ -162,34 +211,26 @@ class Clinic_Platform_Professionals {
 		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
 			return;
 		}
-
 		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
 			return;
 		}
-
 		if ( ! isset( $_POST[ self::NONCE_NAME ] ) || ! is_string( $_POST[ self::NONCE_NAME ] ) ) {
 			return;
 		}
 
 		$nonce = sanitize_text_field( wp_unslash( $_POST[ self::NONCE_NAME ] ) );
-		if ( ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 
 		$text_fields = array(
-			'clinic_professional_title'       => self::META_TITLE,
-			'clinic_professional_languages'   => self::META_LANGUAGES,
+			'clinic_professional_title'     => self::META_TITLE,
+			'clinic_professional_languages' => self::META_LANGUAGES,
 		);
-
 		foreach ( $text_fields as $field => $meta_key ) {
 			$value = isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] )
 				? sanitize_text_field( wp_unslash( $_POST[ $field ] ) )
 				: '';
-
 			if ( '' === $value ) {
 				delete_post_meta( $post_id, $meta_key );
 			} else {
@@ -200,7 +241,6 @@ class Clinic_Platform_Professionals {
 		$credentials = isset( $_POST['clinic_professional_credentials'] ) && is_string( $_POST['clinic_professional_credentials'] )
 			? sanitize_textarea_field( wp_unslash( $_POST['clinic_professional_credentials'] ) )
 			: '';
-
 		if ( '' === $credentials ) {
 			delete_post_meta( $post_id, self::META_CREDENTIALS );
 		} else {
@@ -214,41 +254,189 @@ class Clinic_Platform_Professionals {
 		update_post_meta( $post_id, self::META_STATUS, $status );
 	}
 
-	/**
-	 * Adds useful columns to the professional list.
-	 *
-	 * @param array $columns Existing columns.
-	 * @return array
-	 */
+	/** Adds operational columns to the directory table. */
 	public function filter_columns( $columns ) {
 		$updated = array();
 		foreach ( $columns as $key => $label ) {
+			if ( 'cb' === $key ) {
+				$updated[ $key ] = $label;
+				$updated['profile_photo'] = $this->copy( 'Photo', 'تصویر' );
+				continue;
+			}
 			$updated[ $key ] = $label;
 			if ( 'title' === $key ) {
-				$updated['professional_role'] = __( 'Professional Role', 'clinic-platform' );
-				$updated['professional_status'] = __( 'Status', 'clinic-platform' );
+				$updated['professional_role'] = $this->copy( 'Role', 'نقش حرفه‌ای' );
+				$updated['professional_languages'] = $this->copy( 'Languages', 'زبان‌ها' );
+				$updated['professional_specialties'] = $this->copy( 'Specialties', 'تخصص‌ها' );
+				$updated['professional_modes'] = $this->copy( 'Delivery modes', 'شیوه ارائه' );
+				$updated['professional_status'] = $this->copy( 'Status', 'وضعیت' );
 			}
 		}
 		return $updated;
 	}
 
-	/**
-	 * Renders custom list columns.
-	 *
-	 * @param string $column  Column key.
-	 * @param int    $post_id Post ID.
-	 * @return void
-	 */
+	/** Renders a directory table cell. */
 	public function render_column( $column, $post_id ) {
+		if ( 'profile_photo' === $column ) {
+			if ( has_post_thumbnail( $post_id ) ) {
+				echo get_the_post_thumbnail( $post_id, array( 42, 42 ), array( 'class' => 'cp-professional-avatar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress thumbnail HTML is escaped by core.
+			} else {
+				echo '<span class="cp-professional-avatar cp-professional-avatar--empty" aria-hidden="true">' . esc_html( $this->copy( '—', '—' ) ) . '</span>';
+			}
+		}
+
 		if ( 'professional_role' === $column ) {
 			$value = get_post_meta( $post_id, self::META_TITLE, true );
-			echo '' !== $value ? esc_html( $value ) : '&mdash;';
+			echo is_string( $value ) && '' !== $value ? esc_html( $value ) : '&mdash;';
+		}
+
+		if ( 'professional_languages' === $column ) {
+			$value = get_post_meta( $post_id, self::META_LANGUAGES, true );
+			echo is_string( $value ) && '' !== $value ? esc_html( $value ) : '&mdash;';
+		}
+
+		if ( 'professional_specialties' === $column || 'professional_modes' === $column ) {
+			$taxonomy = ( 'professional_specialties' === $column )
+				? Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY
+				: Clinic_Platform_Service_Catalog::MODE_TAXONOMY;
+			$terms = get_the_terms( $post_id, $taxonomy );
+			if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
+				$names = wp_list_pluck( $terms, 'name' );
+				echo esc_html( implode( ', ', $names ) );
+			} else {
+				echo '&mdash;';
+			}
 		}
 
 		if ( 'professional_status' === $column ) {
 			$status = get_post_meta( $post_id, self::META_STATUS, true );
-			$status = ( 'inactive' === $status ) ? __( 'Inactive', 'clinic-platform' ) : __( 'Active', 'clinic-platform' );
-			echo esc_html( $status );
+			$is_active = ( 'inactive' !== $status );
+			$label = $is_active ? $this->copy( 'Active', 'فعال' ) : $this->copy( 'Inactive', 'غیرفعال' );
+			echo '<span class="cp-professional-status ' . esc_attr( $is_active ? 'is-active' : 'is-inactive' ) . '">' . esc_html( $label ) . '</span>';
 		}
+	}
+
+	/** Makes role and status columns sortable. */
+	public function sortable_columns( $columns ) {
+		$columns['professional_role'] = 'professional_role';
+		$columns['professional_status'] = 'professional_status';
+		return $columns;
+	}
+
+	/** Adds status, specialty, and delivery-mode filters to the directory. */
+	public function render_list_filters( $post_type ) {
+		if ( self::POST_TYPE !== $post_type ) {
+			return;
+		}
+
+		$selected_status = isset( $_GET['professional_status'] ) && is_string( $_GET['professional_status'] )
+			? sanitize_key( wp_unslash( $_GET['professional_status'] ) )
+			: '';
+		?>
+		<label class="screen-reader-text" for="professional-status-filter"><?php echo esc_html( $this->copy( 'Filter by status', 'فیلتر بر اساس وضعیت' ) ); ?></label>
+		<select name="professional_status" id="professional-status-filter">
+			<option value=""><?php echo esc_html( $this->copy( 'All statuses', 'همه وضعیت‌ها' ) ); ?></option>
+			<option value="active" <?php selected( $selected_status, 'active' ); ?>><?php echo esc_html( $this->copy( 'Active', 'فعال' ) ); ?></option>
+			<option value="inactive" <?php selected( $selected_status, 'inactive' ); ?>><?php echo esc_html( $this->copy( 'Inactive', 'غیرفعال' ) ); ?></option>
+		</select>
+		<?php
+		$taxonomy_filters = array(
+			Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY => $this->copy( 'All specialties', 'همه تخصص‌ها' ),
+			Clinic_Platform_Service_Catalog::MODE_TAXONOMY      => $this->copy( 'All delivery modes', 'همه شیوه‌ها' ),
+		);
+		foreach ( $taxonomy_filters as $taxonomy => $label ) {
+			$selected = isset( $_GET[ $taxonomy ] ) && is_string( $_GET[ $taxonomy ] )
+				? sanitize_title( wp_unslash( $_GET[ $taxonomy ] ) )
+				: '';
+			wp_dropdown_categories(
+				array(
+					'show_option_all' => $label,
+					'taxonomy'        => $taxonomy,
+					'name'            => $taxonomy,
+					'orderby'         => 'name',
+					'selected'        => $selected,
+					'hierarchical'    => true,
+					'hide_empty'      => false,
+					'value_field'     => 'slug',
+					'echo'            => true,
+				)
+			);
+		}
+	}
+
+	/** Applies list filters and sorting only to the professional directory query. */
+	public function filter_admin_query( $query ) {
+		if ( ! is_admin() || ! $query instanceof WP_Query || ! $query->is_main_query() ) {
+			return;
+		}
+		if ( self::POST_TYPE !== $query->get( 'post_type' ) ) {
+			return;
+		}
+
+		$status = isset( $_GET['professional_status'] ) && is_string( $_GET['professional_status'] )
+			? sanitize_key( wp_unslash( $_GET['professional_status'] ) )
+			: '';
+		if ( in_array( $status, array( 'active', 'inactive' ), true ) ) {
+			$query->set(
+				'meta_query',
+				array(
+					array(
+						'key'   => self::META_STATUS,
+						'value' => $status,
+					),
+				)
+			);
+		}
+
+		$tax_query = array();
+		foreach ( array( Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, Clinic_Platform_Service_Catalog::MODE_TAXONOMY ) as $taxonomy ) {
+			if ( isset( $_GET[ $taxonomy ] ) && is_string( $_GET[ $taxonomy ] ) ) {
+				$term = sanitize_title( wp_unslash( $_GET[ $taxonomy ] ) );
+				if ( '' !== $term ) {
+					$tax_query[] = array(
+						'taxonomy' => $taxonomy,
+						'field'    => 'slug',
+						'terms'    => $term,
+					);
+				}
+			}
+		}
+		if ( ! empty( $tax_query ) ) {
+			if ( count( $tax_query ) > 1 ) {
+				$tax_query['relation'] = 'AND';
+			}
+			$query->set( 'tax_query', $tax_query );
+		}
+
+		$orderby = isset( $_GET['orderby'] ) && is_string( $_GET['orderby'] )
+			? sanitize_key( wp_unslash( $_GET['orderby'] ) )
+			: '';
+		if ( in_array( $orderby, array( 'professional_role', 'professional_status' ), true ) ) {
+			$query->set( 'meta_key', ( 'professional_role' === $orderby ) ? self::META_TITLE : self::META_STATUS );
+			$query->set( 'orderby', 'meta_value' );
+		}
+	}
+
+	/** Adds a module-specific body class for scoped visual styling. */
+	public function admin_body_class( $classes ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && self::POST_TYPE === $screen->post_type ) {
+			$classes .= ' clinic-professional-admin';
+		}
+		return $classes;
+	}
+
+	/** Displays a short orientation panel above the professional directory. */
+	public function render_directory_intro() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type || 'edit' !== $screen->base ) {
+			return;
+		}
+		?>
+		<div class="notice cp-professional-directory-intro">
+			<strong><?php echo esc_html( $this->copy( 'Professional directory', 'فهرست متخصصان' ) ); ?></strong>
+			<p><?php echo esc_html( $this->copy( 'Manage verified professional profiles, specialties, working languages, and delivery modes. Scheduling and payments are managed in separate workspaces.', 'پروفایل حرفه‌ای، تخصص‌ها، زبان‌های کاری و شیوه ارائه خدمات را مدیریت کنید. زمان‌بندی و پرداخت‌ها در بخش‌های جداگانه مدیریت خواهند شد.' ) ); ?></p>
+		</div>
+		<?php
 	}
 }
