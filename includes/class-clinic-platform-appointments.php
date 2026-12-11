@@ -157,7 +157,7 @@ class Clinic_Platform_Appointments {
 		<div class="cp-appointment-form">
 			<div class="cp-appointment-form__notice">
 				<strong><?php echo esc_html( $this->copy( 'Internal scheduling only', 'فقط برای زمان‌بندی داخلی' ) ); ?></strong>
-				<p><?php echo esc_html( $this->copy( 'All times use the WordPress site timezone. This module does not send reminders, collect payments, or store clinical notes.', 'تمام زمان‌ها بر اساس منطقه زمانی تنظیم‌شده در وردپرس هستند. این ماژول یادآوری ارسال نمی‌کند، پرداخت دریافت نمی‌کند و یادداشت بالینی ذخیره نمی‌کند.' ) ); ?></p>
+				<p><?php echo esc_html( $this->copy( 'Use the title field above as a short administrative label. All times use the WordPress site timezone. This module does not send reminders, collect payments, or store clinical notes.', 'عنوان بالای صفحه را به‌عنوان برچسب کوتاه اداری وارد کنید. تمام زمان‌ها بر اساس منطقه زمانی تنظیم‌شده در وردپرس هستند. این ماژول یادآوری ارسال نمی‌کند، پرداخت دریافت نمی‌کند و یادداشت بالینی ذخیره نمی‌کند.' ) ); ?></p>
 			</div>
 			<div class="cp-appointment-form__reference">
 				<span><?php echo esc_html( $this->copy( 'Appointment reference', 'شناسه نوبت' ) ); ?></span>
@@ -240,7 +240,11 @@ class Clinic_Platform_Appointments {
 				'no_found_rows' => true,
 			)
 		);
-		$start = strtotime( $date . ' ' . $time );
+		$start_dt = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $date . ' ' . $time, wp_timezone() );
+		if ( ! $start_dt ) {
+			return true;
+		}
+		$start = $start_dt->getTimestamp();
 		$end = $start + ( $duration * 60 );
 		foreach ( $appointments as $other_id ) {
 			if ( (int) $post_id === (int) $other_id ) {
@@ -256,7 +260,11 @@ class Clinic_Platform_Appointments {
 			if ( ! is_string( $other_time ) || ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $other_time ) || $other_duration < 1 ) {
 				continue;
 			}
-			$other_start = strtotime( $date . ' ' . $other_time );
+			$other_dt = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $date . ' ' . $other_time, wp_timezone() );
+			if ( ! $other_dt ) {
+				continue;
+			}
+			$other_start = $other_dt->getTimestamp();
 			$other_end = $other_start + ( $other_duration * 60 );
 			if ( $start < $other_end && $end > $other_start ) {
 				return true;
@@ -365,9 +373,9 @@ class Clinic_Platform_Appointments {
 		} elseif ( 'appt_client' === $column ) {
 			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_CLIENT, true ) ) ) );
 		} elseif ( 'appt_professional' === $column ) {
-			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_PROFESSIONAL, true ) ) );
+			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_PROFESSIONAL, true ) ) ) );
 		} elseif ( 'appt_service' === $column ) {
-			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_SERVICE, true ) ) );
+			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_SERVICE, true ) ) ) );
 		} elseif ( 'appt_status' === $column ) {
 			$status = get_post_meta( $post_id, self::META_STATUS, true );
 			$labels = array(
