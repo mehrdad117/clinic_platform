@@ -83,7 +83,7 @@ class Clinic_Platform_Service_Catalog {
 				'public'              => true,
 				'publicly_queryable'  => true,
 				'show_ui'             => true,
-				'show_in_menu'        => Clinic_Platform::MENU_SLUG,
+				'show_in_menu'        => false,
 				'show_in_rest'        => true,
 				'has_archive'         => true,
 				'rewrite'             => array( 'slug' => 'services' ),

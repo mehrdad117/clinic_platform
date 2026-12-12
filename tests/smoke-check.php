@@ -265,4 +265,50 @@ clinic_platform_assert(
 	'Client editor and directory include responsive visual styling.'
 );
 
+
+$appointments_path = $root . '/includes/class-clinic-platform-appointments.php';
+$appointments = file_get_contents( $appointments_path );
+clinic_platform_assert( false !== $appointments, 'Appointment scheduling controller is readable.' );
+clinic_platform_assert(
+	false !== strpos( $appointments, "const POST_TYPE       = 'clinic_appointment'" )
+		&& false !== strpos( $appointments, "'public' => false" )
+		&& false !== strpos( $appointments, "'show_in_rest' => false" ),
+	'Appointment records are private and excluded from public queries and REST.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'wp_verify_nonce' )
+		&& false !== strpos( $appointments, "current_user_can( 'edit_post', \$post_id )" )
+		&& false !== strpos( $appointments, 'sanitize_text_field' ),
+	'Appointment writes are nonce-protected, permission-checked, and sanitized.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'has_conflict' )
+		&& false !== strpos( $appointments, 'wp_timezone()' )
+		&& false !== strpos( $appointments, 'META_DURATION' ),
+	'Appointment scheduling checks overlapping client/professional bookings using the site timezone.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'Clinic_Platform_Clients::POST_TYPE' )
+		&& false !== strpos( $appointments, 'Clinic_Platform_Professionals::POST_TYPE' )
+		&& false !== strpos( $appointments, 'Clinic_Platform_Service_Catalog::POST_TYPE' ),
+	'Appointments are linked to existing clients, professionals, and published services.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'META_STATUS' )
+		&& false !== strpos( $appointments, 'list_filters' )
+		&& false !== strpos( $appointments, 'clinic_appointment_date' ),
+	'Appointment directory supports lifecycle statuses and date/status filtering.'
+);
+clinic_platform_assert(
+	false !== strpos( $admin, 'Clinic_Platform_Appointments::POST_TYPE' )
+		&& false !== strpos( $admin, '$is_appointment_screen' ),
+	'Appointments workspace routes to its directory and loads its admin stylesheet.'
+);
+clinic_platform_assert(
+	false !== strpos( $admin_css, '.cp-appointment-form__grid' )
+		&& false !== strpos( $admin_css, '.cp-appointment-status.is-confirmed' )
+		&& false !== strpos( $admin_css, '@media(max-width:782px)' ),
+	'Appointment editor and directory include responsive visual styling.'
+);
+
 echo 'Clinic Platform source checks completed.' . PHP_EOL;

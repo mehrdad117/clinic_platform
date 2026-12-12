@@ -105,9 +105,9 @@ class Clinic_Platform_Modules {
 			'appointments' => array(
 				'label'       => __( 'Appointments', 'clinic-platform' ),
 				'menu_slug'   => 'clinic-platform-appointments',
-				'summary'     => __( 'Appointment scheduling across clinic disciplines will be managed here in a later stage.', 'clinic-platform' ),
-				'admin_note'  => __( 'Appointments are not stored in this version.', 'clinic-platform' ),
-				'public_note' => __( 'Appointment information will be added here in a later stage.', 'clinic-platform' ),
+				'summary'     => __( 'Create and manage appointments by connecting clients, professionals, services, time, and delivery mode.', 'clinic-platform' ),
+				'admin_note'  => __( 'Internal scheduling with overlap checks. Public self-booking, reminders, payments, and calendar synchronization are not included.', 'clinic-platform' ),
+				'public_note' => __( 'Online booking is not enabled in this version.', 'clinic-platform' ),
 				'is_public'   => true,
 			),
 			'services'     => array(

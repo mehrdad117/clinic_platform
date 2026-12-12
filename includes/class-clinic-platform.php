@@ -36,6 +36,7 @@ final class Clinic_Platform {
 		new Clinic_Platform_Shortcode();
 		new Clinic_Platform_Professionals();
 		new Clinic_Platform_Clients();
+		new Clinic_Platform_Appointments();
 		new Clinic_Platform_Service_Catalog();
 
 		do_action( 'clinic_platform_loaded' );
@@ -47,6 +48,7 @@ final class Clinic_Platform {
 			'includes/class-clinic-platform-service-catalog.php',
 			'includes/class-clinic-platform-professionals.php',
 			'includes/class-clinic-platform-clients.php',
+			'includes/class-clinic-platform-appointments.php',
 			'includes/class-clinic-platform-admin.php',
 			'includes/class-clinic-platform-shortcode.php',
 		);

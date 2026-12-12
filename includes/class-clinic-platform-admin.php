@@ -44,8 +44,42 @@ class Clinic_Platform_Admin {
 			)
 		);
 
+		// Register the Services screens explicitly so the custom post type cannot
+			// replace the Clinic Platform top-level menu's dashboard destination.
+		$this->remember_hook(
+			add_submenu_page(
+				Clinic_Platform::MENU_SLUG,
+				__( 'All Services', 'clinic-platform' ),
+				__( 'Services', 'clinic-platform' ),
+				'edit_posts',
+				'edit.php?post_type=' . Clinic_Platform_Service_Catalog::POST_TYPE
+			)
+		);
+
+		$service_taxonomies = array(
+			Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY,
+			Clinic_Platform_Service_Catalog::CONDITION_TAXONOMY,
+			Clinic_Platform_Service_Catalog::INTERVENTION_TAXONOMY,
+			Clinic_Platform_Service_Catalog::MODE_TAXONOMY,
+		);
+		foreach ( $service_taxonomies as $taxonomy ) {
+			$taxonomy_object = get_taxonomy( $taxonomy );
+			if ( ! $taxonomy_object ) {
+				continue;
+			}
+			$this->remember_hook(
+				add_submenu_page(
+					Clinic_Platform::MENU_SLUG,
+					$taxonomy_object->labels->menu_name,
+					$taxonomy_object->labels->menu_name,
+					'manage_categories',
+					'edit-tags.php?taxonomy=' . $taxonomy . '&post_type=' . Clinic_Platform_Service_Catalog::POST_TYPE
+				)
+			);
+		}
+
 		foreach ( Clinic_Platform_Modules::all() as $module_id => $module ) {
-			if ( in_array( $module_id, array( 'services', 'therapists', 'patients' ), true ) ) {
+			if ( in_array( $module_id, array( 'services', 'therapists', 'patients', 'appointments' ), true ) ) {
 				continue;
 			}
 			$this->remember_hook(
@@ -71,6 +105,7 @@ class Clinic_Platform_Admin {
 			$is_service_screen = isset( $screen->post_type ) && Clinic_Platform_Service_Catalog::POST_TYPE === $screen->post_type;
 			$is_professional_screen = isset( $screen->post_type ) && Clinic_Platform_Professionals::POST_TYPE === $screen->post_type;
 			$is_client_screen = isset( $screen->post_type ) && Clinic_Platform_Clients::POST_TYPE === $screen->post_type;
+			$is_appointment_screen = isset( $screen->post_type ) && Clinic_Platform_Appointments::POST_TYPE === $screen->post_type;
 			$service_taxonomies = array(
 				Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY,
 				Clinic_Platform_Service_Catalog::CONDITION_TAXONOMY,
@@ -79,7 +114,7 @@ class Clinic_Platform_Admin {
 			);
 			$is_service_taxonomy_screen = isset( $screen->taxonomy ) && in_array( $screen->taxonomy, $service_taxonomies, true );
 
-			if ( ! $is_service_screen && ! $is_professional_screen && ! $is_client_screen && ! $is_service_taxonomy_screen ) {
+			if ( ! $is_service_screen && ! $is_professional_screen && ! $is_client_screen && ! $is_appointment_screen && ! $is_service_taxonomy_screen ) {
 				return;
 			}
 		}
@@ -134,6 +169,8 @@ class Clinic_Platform_Admin {
 				$url = admin_url( 'edit.php?post_type=' . Clinic_Platform_Professionals::POST_TYPE );
 			} elseif ( 'patients' === $module_id ) {
 				$url = admin_url( 'edit.php?post_type=' . Clinic_Platform_Clients::POST_TYPE );
+			} elseif ( 'appointments' === $module_id ) {
+				$url = admin_url( 'edit.php?post_type=' . Clinic_Platform_Appointments::POST_TYPE );
 			}
 			$sections[] = array(
 				'id' => $module_id,
