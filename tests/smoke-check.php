@@ -193,6 +193,24 @@ clinic_platform_assert(
 );
 
 clinic_platform_assert(
+	false !== strpos( $professionals, '$meta_query[] = $existing_meta_query' )
+		&& false !== strpos( $professionals, '$tax_query[] = $existing_tax_query' ),
+	'Professional directory filters preserve pre-existing meta and taxonomy query constraints.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, "'compare' => 'NOT EXISTS'" )
+		&& false !== strpos( $professionals, "'value' => 'active'" ),
+	'Active professional filtering includes legacy profiles without an explicit status.'
+);
+
+clinic_platform_assert(
+	false !== strpos( $professionals, "'professional_sort' => $order" )
+		&& false !== strpos( $professionals, "'title'             => 'ASC'" ),
+	'Professional role and status sorting uses named meta clauses with a stable title tie-breaker.'
+);
+
+clinic_platform_assert(
 	false !== strpos( $professionals, 'render_bio_guidance' )
 		&& false !== strpos( $professionals, 'META_CREDENTIALS' )
 		&& false !== strpos( $professionals, 'META_LANGUAGES' ),
