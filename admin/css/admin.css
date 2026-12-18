@@ -1036,3 +1036,193 @@ body.clinic-service-admin #col-right .search-box input[type="search"] {
 	body.clinic-service-admin #col-left > .col-wrap,
 	body.clinic-service-admin #col-right > .col-wrap { padding: 15px; }
 }
+
+
+/* -------------------------------------------------------------------------
+   Clinic Platform admin design system
+   Shared tokens and accessible primitives for operational admin screens.
+   ------------------------------------------------------------------------- */
+body.clinic-professional-admin,
+body.clinic-client-admin,
+body.clinic-appointment-admin,
+body.clinic-service-admin {
+	--cp-ink: #20383b;
+	--cp-muted: #687d80;
+	--cp-line: #e1eae7;
+	--cp-line-strong: #cbdad6;
+	--cp-canvas: #f4f7f6;
+	--cp-surface: #ffffff;
+	--cp-surface-soft: #f7faf9;
+	--cp-primary: #287d78;
+	--cp-primary-hover: #216b67;
+	--cp-primary-soft: #f1f8f6;
+	--cp-focus: rgba(40, 125, 120, .22);
+	--cp-radius-sm: 7px;
+	--cp-radius-md: 10px;
+	--cp-radius-lg: 12px;
+	--cp-shadow-card: 0 5px 18px rgba(30, 65, 63, .035);
+	--cp-control-height: 40px;
+}
+
+/* Shared page frame and heading hierarchy. */
+body.clinic-professional-admin #wpcontent,
+body.clinic-client-admin #wpcontent,
+body.clinic-appointment-admin #wpcontent,
+body.clinic-service-admin #wpcontent {
+	background: var(--cp-canvas);
+}
+body.clinic-professional-admin #wpbody-content > .wrap,
+body.clinic-client-admin #wpbody-content > .wrap,
+body.clinic-appointment-admin #wpbody-content > .wrap,
+body.clinic-service-admin #wpbody-content > .wrap {
+	color: var(--cp-ink);
+}
+body.clinic-professional-admin #wpbody-content > .wrap > h1,
+body.clinic-client-admin #wpbody-content > .wrap > h1,
+body.clinic-appointment-admin #wpbody-content > .wrap > h1,
+body.clinic-service-admin #wpbody-content > .wrap > h1 {
+	color: var(--cp-ink);
+	font-weight: 750;
+	letter-spacing: -.02em;
+}
+body.clinic-professional-admin .page-title-action,
+body.clinic-client-admin .page-title-action,
+body.clinic-appointment-admin .page-title-action,
+body.clinic-service-admin .page-title-action {
+	border-radius: var(--cp-radius-sm);
+	font-weight: 700;
+	transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+body.clinic-professional-admin .page-title-action:focus-visible,
+body.clinic-client-admin .page-title-action:focus-visible,
+body.clinic-appointment-admin .page-title-action:focus-visible,
+body.clinic-service-admin .page-title-action:focus-visible {
+	outline: 3px solid var(--cp-focus);
+	outline-offset: 2px;
+}
+
+/* Shared form controls: consistent dimensions, borders, and focus treatment. */
+body.clinic-professional-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
+body.clinic-professional-admin select,
+body.clinic-professional-admin textarea,
+body.clinic-client-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
+body.clinic-client-admin select,
+body.clinic-client-admin textarea,
+body.clinic-appointment-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
+body.clinic-appointment-admin select,
+body.clinic-appointment-admin textarea,
+body.clinic-service-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
+body.clinic-service-admin select,
+body.clinic-service-admin textarea {
+	border-color: var(--cp-line-strong);
+	border-radius: var(--cp-radius-sm);
+	box-shadow: none;
+}
+body.clinic-professional-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+body.clinic-professional-admin select:focus,
+body.clinic-professional-admin textarea:focus,
+body.clinic-client-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+body.clinic-client-admin select:focus,
+body.clinic-client-admin textarea:focus,
+body.clinic-appointment-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+body.clinic-appointment-admin select:focus,
+body.clinic-appointment-admin textarea:focus,
+body.clinic-service-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+body.clinic-service-admin select:focus,
+body.clinic-service-admin textarea:focus {
+	border-color: var(--cp-primary);
+	box-shadow: 0 0 0 1px var(--cp-primary);
+	outline: none;
+}
+
+/* Shared list-table surface and readable row rhythm. */
+body.clinic-professional-admin .wp-list-table,
+body.clinic-client-admin .wp-list-table,
+body.clinic-appointment-admin .wp-list-table,
+body.clinic-service-admin .wp-list-table {
+	border-color: var(--cp-line);
+	border-radius: var(--cp-radius-lg);
+	background: var(--cp-surface);
+	box-shadow: var(--cp-shadow-card);
+}
+body.clinic-professional-admin .wp-list-table thead th,
+body.clinic-professional-admin .wp-list-table tfoot th,
+body.clinic-client-admin .wp-list-table thead th,
+body.clinic-client-admin .wp-list-table tfoot th,
+body.clinic-appointment-admin .wp-list-table thead th,
+body.clinic-appointment-admin .wp-list-table tfoot th,
+body.clinic-service-admin .wp-list-table thead th,
+body.clinic-service-admin .wp-list-table tfoot th {
+	background: var(--cp-surface-soft);
+	color: #52696b;
+}
+body.clinic-professional-admin .wp-list-table tbody tr:hover td,
+body.clinic-client-admin .wp-list-table tbody tr:hover td,
+body.clinic-appointment-admin .wp-list-table tbody tr:hover td,
+body.clinic-service-admin .wp-list-table tbody tr:hover td {
+	background: #fbfdfc;
+}
+
+/* Shared editor panels and notices, while preserving each module's semantic tone. */
+body.clinic-professional-admin .postbox,
+body.clinic-appointment-admin .postbox,
+body.clinic-service-admin .postbox {
+	border-color: var(--cp-line);
+	border-radius: var(--cp-radius-md);
+	box-shadow: 0 3px 12px rgba(34, 65, 66, .025);
+}
+body.clinic-professional-admin .postbox-header,
+body.clinic-appointment-admin .postbox-header,
+body.clinic-service-admin .postbox-header {
+	border-bottom-color: #edf2f0;
+}
+body.clinic-professional-admin .notice:not(.cp-professional-directory-intro),
+body.clinic-client-admin .notice:not(.cp-client-directory-intro),
+body.clinic-appointment-admin .notice:not(.cp-appointment-directory-intro),
+body.clinic-service-admin .notice:not(.cp-service-admin-intro):not(.cp-service-taxonomy-intro) {
+	border-radius: var(--cp-radius-sm);
+	box-shadow: 0 2px 8px rgba(30, 65, 63, .025);
+}
+
+/* Unified primary action treatment, scoped to Clinic Platform screens. */
+body.clinic-professional-admin .button-primary,
+body.clinic-client-admin .button-primary,
+body.clinic-appointment-admin .button-primary,
+body.clinic-service-admin .button-primary {
+	border-color: var(--cp-primary);
+	border-radius: var(--cp-radius-sm);
+	background: var(--cp-primary);
+	box-shadow: none;
+	font-weight: 700;
+}
+body.clinic-professional-admin .button-primary:hover,
+body.clinic-client-admin .button-primary:hover,
+body.clinic-appointment-admin .button-primary:hover,
+body.clinic-service-admin .button-primary:hover {
+	border-color: var(--cp-primary-hover);
+	background: var(--cp-primary-hover);
+}
+body.clinic-professional-admin .button-primary:focus-visible,
+body.clinic-client-admin .button-primary:focus-visible,
+body.clinic-appointment-admin .button-primary:focus-visible,
+body.clinic-service-admin .button-primary:focus-visible {
+	box-shadow: 0 0 0 3px var(--cp-focus);
+	outline: none;
+}
+
+@media (max-width: 782px) {
+	body.clinic-professional-admin #wpbody-content > .wrap,
+	body.clinic-client-admin #wpbody-content > .wrap,
+	body.clinic-appointment-admin #wpbody-content > .wrap,
+	body.clinic-service-admin #wpbody-content > .wrap {
+		margin-inline: 12px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	body.clinic-professional-admin .page-title-action,
+	body.clinic-client-admin .page-title-action,
+	body.clinic-appointment-admin .page-title-action,
+	body.clinic-service-admin .page-title-action {
+		transition: none;
+	}
+}
