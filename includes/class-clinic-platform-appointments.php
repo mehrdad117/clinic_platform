@@ -460,12 +460,12 @@ class Clinic_Platform_Appointments {
 
 		if ( isset( $_GET['appt_date'] ) && is_string( $_GET['appt_date'] ) ) {
 			$date = sanitize_text_field( wp_unslash( $_GET['appt_date'] ) );
-				if ( preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $date ) ) {
-					$meta_query['appt_date_filter'] = array(
-						'key'   => self::META_DATE,
-						'value' => $date,
-					);
-				}
+			if ( preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $date ) ) {
+				$meta_query['appt_date_filter'] = array(
+					'key'   => self::META_DATE,
+					'value' => $date,
+				);
+			}
 		}
 
 		$orderby = $query->get( 'orderby' );
