@@ -312,6 +312,36 @@ class Clinic_Platform_Appointments {
 		return in_array( $date, $dates, true );
 	}
 
+	/**
+	 * Determines whether an appointment overlaps a date-specific unavailable interval.
+	 * Corrupt stored interval data fails closed for active appointment saves.
+	 *
+	 * @param int    $professional_id Professional post ID.
+	 * @param string $date            Appointment date in site-local Y-m-d format.
+	 * @param string $time            Appointment start in H:i format.
+	 * @param int    $duration        Appointment duration in minutes.
+	 * @return bool
+	 */
+	private function overlaps_unavailable_slot( $professional_id, $date, $time, $duration ) {
+		$slots = get_post_meta( $professional_id, Clinic_Platform_Professionals::META_UNAVAILABLE_SLOTS, true );
+		if ( empty( $slots ) ) { return false; }
+		if ( ! is_array( $slots ) ) { return true; }
+		$appointment_start = (int) substr( $time, 0, 2 ) * 60 + (int) substr( $time, 3, 2 );
+		$appointment_end = $appointment_start + absint( $duration );
+		foreach ( $slots as $slot ) {
+			if ( ! is_array( $slot ) || ! isset( $slot['date'], $slot['start'], $slot['end'] ) || ! is_string( $slot['date'] ) || ! is_string( $slot['start'] ) || ! is_string( $slot['end'] ) || ! preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $slot['date'] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['start'] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['end'] ) || $slot['start'] >= $slot['end'] ) {
+				return true;
+			}
+			if ( $slot['date'] !== $date ) { continue; }
+			$slot_start = (int) substr( $slot['start'], 0, 2 ) * 60 + (int) substr( $slot['start'], 3, 2 );
+			$slot_end = (int) substr( $slot['end'], 0, 2 ) * 60 + (int) substr( $slot['end'], 3, 2 );
+			if ( $appointment_start < $slot_end && $appointment_end > $slot_start ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private function has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) {
 		$appointments = get_posts(
 			array(
@@ -412,6 +442,10 @@ class Clinic_Platform_Appointments {
 
 		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && $this->is_unavailable_date( $professional_id, $date ) ) {
 			$this->fail_save( $post_id, $this->copy( 'The professional is marked unavailable on this date.', 'این متخصص در تاریخ انتخاب‌شده در دسترس نیست.' ) );
+			return;
+		}
+		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && $this->overlaps_unavailable_slot( $professional_id, $date, $time, $duration ) ) {
+			$this->fail_save( $post_id, $this->copy( 'The appointment overlaps a date-specific unavailable time interval for this professional.', 'زمان نوبت با بازه عدم دسترسی ثبت‌شده برای این متخصص هم‌پوشانی دارد.' ) );
 			return;
 		}
 		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && ! $this->fits_working_hours( $professional_id, $start_for_day, $duration ) ) {
