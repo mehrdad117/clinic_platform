@@ -329,7 +329,7 @@ class Clinic_Platform_Appointments {
 		$appointment_start = (int) substr( $time, 0, 2 ) * 60 + (int) substr( $time, 3, 2 );
 		$appointment_end = $appointment_start + absint( $duration );
 		foreach ( $slots as $slot ) {
-			if ( ! is_array( $slot ) || ! isset( $slot['date'], $slot['start'], $slot['end'] ) || ! is_string( $slot['date'] ) || ! is_string( $slot['start'] ) || ! is_string( $slot['end'] ) || ! preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $slot['date'] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['start'] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['end'] ) || $slot['start'] >= $slot['end'] ) {
+			if ( ! is_array( $slot ) || ! isset( $slot['date'], $slot['start'], $slot['end'] ) || ! is_string( $slot['date'] ) || ! is_string( $slot['start'] ) || ! is_string( $slot['end'] ) || ! preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $slot['date'], $date_parts ) || ! checkdate( (int) $date_parts[2], (int) $date_parts[3], (int) $date_parts[1] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['start'] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $slot['end'] ) || $slot['start'] >= $slot['end'] ) {
 				return true;
 			}
 			if ( $slot['date'] !== $date ) { continue; }
