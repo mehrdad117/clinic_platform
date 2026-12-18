@@ -196,3 +196,80 @@
 .cp-appointment-status.is-completed{background:#eaf1fa;color:#426c9c}
 .cp-appointment-status.is-cancelled,.cp-appointment-status.is-noshow{background:#f0f1f1;color:#69777a}
 @media(max-width:782px){.cp-appointment-form__grid{grid-template-columns:1fr}.cp-appointment-field--wide{grid-column:auto}.clinic-appointment-admin .wp-list-table{min-width:820px}.cp-appointment-form__reference{align-items:flex-start;flex-direction:column}}
+
+
+/* Dashboard refinement: clearer hierarchy, calmer surfaces, and stronger states. */
+.clinic-platform-wrap {
+	--cp-ink: #1d3438;
+	--cp-muted: #687d80;
+	--cp-line: #e2ebe8;
+	--cp-bg: #f3f7f6;
+	--cp-teal: #287d78;
+	max-width: 1480px;
+	margin-top: 28px;
+	padding-inline: 8px;
+}
+.clinic-platform-wrap.is-fa { padding-inline: 8px; }
+.cp-topbar {
+	position: relative;
+	align-items: center;
+	padding: 25px 28px;
+	border: 1px solid #dce9e5;
+	border-radius: 18px;
+	background: linear-gradient(118deg, #f1f8f6 0%, #fff 62%, #f5f8fc 100%);
+	box-shadow: 0 8px 26px rgba(35, 75, 70, .045);
+}
+.cp-topbar h1 { font-size: clamp(25px, 2.2vw, 32px); letter-spacing: -.025em; }
+.cp-topbar p { max-width: 660px; font-size: 13px; }
+.cp-top-actions { align-self: flex-start; }
+.cp-demo { letter-spacing: .07em; }
+.cp-metrics { gap: 16px; margin-bottom: 18px; }
+.cp-metric {
+	min-height: 132px;
+	padding: 20px 21px;
+	border-radius: 15px;
+	box-shadow: 0 5px 18px rgba(30, 65, 63, .045);
+	transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.cp-metric:hover { transform: translateY(-2px); border-color: #cbded9; box-shadow: 0 9px 24px rgba(30, 65, 63, .075); }
+.cp-metric strong { font-size: 30px; letter-spacing: -.035em; }
+.cp-metric-icon { width: 42px; height: 42px; border-radius: 13px; }
+.cp-main-grid { gap: 18px; margin-bottom: 28px; }
+.cp-panel { padding: 23px; border-radius: 15px; box-shadow: 0 5px 18px rgba(30, 65, 63, .04); }
+.cp-panel-heading { margin-bottom: 20px; }
+.cp-panel h2, .cp-section h2 { font-size: 16px; letter-spacing: -.01em; }
+.cp-table th { padding: 12px 10px; }
+.cp-table td { padding: 16px 10px; }
+.cp-section { margin: 28px 0; }
+.cp-section-heading { margin-bottom: 15px; }
+.cp-workspaces { gap: 14px; }
+.cp-workspace {
+	min-height: 82px;
+	padding: 17px;
+	border-radius: 13px;
+	box-shadow: 0 3px 12px rgba(30, 65, 63, .025);
+	transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.cp-workspace:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 65, 63, .06); }
+.cp-workspace-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 12px; }
+.cp-workspace-copy strong { font-size: 13px; }
+.cp-workspace-copy small { font-size: 11px; }
+.cp-quick-action { padding: 11px 15px; border-radius: 9px; transition: background .15s ease, border-color .15s ease; }
+.cp-placeholder { min-height: 220px; padding: 36px; }
+.cp-language, .cp-workspace, .cp-quick-action { outline-offset: 4px; }
+.is-fa .cp-topbar { text-align: right; }
+.is-fa .cp-eyebrow { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) {
+	.cp-metric, .cp-workspace, .cp-quick-action { transition: none; }
+	.cp-metric:hover, .cp-workspace:hover { transform: none; }
+}
+@media (max-width: 782px) {
+	.cp-topbar { padding: 20px; border-radius: 14px; }
+	.cp-top-actions { align-self: stretch; }
+	.cp-panel { padding: 17px; }
+}
+@media (max-width: 480px) {
+	.clinic-platform-wrap { padding-inline: 0; }
+	.cp-topbar { padding: 17px; }
+	.cp-metric { min-height: 112px; padding: 16px; }
+}
