@@ -386,7 +386,13 @@ class Clinic_Platform_Appointments {
 
 	public function column_content( $column, $post_id ) {
 		if ( 'appt_date' === $column ) {
-			echo esc_html( get_post_meta( $post_id, self::META_DATE, true ) . ' · ' . get_post_meta( $post_id, self::META_TIME, true ) );
+			$date = get_post_meta( $post_id, self::META_DATE, true );
+			$time = get_post_meta( $post_id, self::META_TIME, true );
+			$display = is_string( $date ) && '' !== $date ? $date : '';
+			if ( is_string( $time ) && '' !== $time ) {
+				$display = '' !== $display ? $display . ' · ' . $time : $time;
+			}
+			echo esc_html( '' !== $display ? $display : '—' );
 		} elseif ( 'appt_client' === $column ) {
 			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_CLIENT, true ) ) ) );
 		} elseif ( 'appt_professional' === $column ) {
@@ -441,27 +447,75 @@ class Clinic_Platform_Appointments {
 		if ( ! is_admin() || ! $query instanceof WP_Query || ! $query->is_main_query() || self::POST_TYPE !== $query->get( 'post_type' ) ) {
 			return;
 		}
-		$meta_query = array();
+
+		$meta_query = array( 'relation' => 'AND' );
+		$existing_meta_query = $query->get( 'meta_query' );
+		if ( is_array( $existing_meta_query ) && ! empty( $existing_meta_query ) ) {
+			$meta_query[] = $existing_meta_query;
+		}
+
 		if ( isset( $_GET['appt_status'] ) && is_string( $_GET['appt_status'] ) ) {
 			$status = sanitize_key( wp_unslash( $_GET['appt_status'] ) );
 			if ( in_array( $status, array( 'pending', 'confirmed', 'completed', 'cancelled', 'no_show' ), true ) ) {
-				$meta_query[] = array( 'key' => self::META_STATUS, 'value' => $status );
+				$meta_query['appt_status_filter'] = array(
+					'key'   => self::META_STATUS,
+					'value' => $status,
+				);
 			}
 		}
+
 		if ( isset( $_GET['appt_date'] ) && is_string( $_GET['appt_date'] ) ) {
 			$date = sanitize_text_field( wp_unslash( $_GET['appt_date'] ) );
-			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
-				$meta_query[] = array( 'key' => self::META_DATE, 'value' => $date );
+			if ( preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $date ) ) {
+				$meta_query['appt_date_filter'] = array(
+					'key'   => self::META_DATE,
+					'value' => $date,
+				);
 			}
 		}
-		if ( ! empty( $meta_query ) ) {
-			$query->set( 'meta_query', $meta_query );
-		}
+
 		$orderby = $query->get( 'orderby' );
-		$sort = array( 'appt_date' => self::META_DATE, 'appt_status' => self::META_STATUS );
-		if ( isset( $sort[ $orderby ] ) ) {
-			$query->set( 'meta_key', $sort[ $orderby ] );
-			$query->set( 'orderby', 'meta_value' );
+		$order = strtoupper( (string) $query->get( 'order' ) );
+		$order = in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'ASC';
+
+		if ( 'appt_date' === $orderby ) {
+			// Sort by both date and time; otherwise same-day appointments appear
+			// in title order, which is misleading in a scheduling workspace.
+			$meta_query['appt_date_sort'] = array(
+				'key'     => self::META_DATE,
+				'compare' => 'EXISTS',
+				'type'    => 'CHAR',
+			);
+			$meta_query['appt_time_sort'] = array(
+				'key'     => self::META_TIME,
+				'compare' => 'EXISTS',
+				'type'    => 'CHAR',
+			);
+			$query->set(
+				'orderby',
+				array(
+					'appt_date_sort' => $order,
+					'appt_time_sort' => $order,
+					'title'          => 'ASC',
+				)
+			);
+		} elseif ( 'appt_status' === $orderby ) {
+			$meta_query['appt_status_sort'] = array(
+				'key'     => self::META_STATUS,
+				'compare' => 'EXISTS',
+				'type'    => 'CHAR',
+			);
+			$query->set(
+				'orderby',
+				array(
+					'appt_status_sort' => $order,
+					'title'            => 'ASC',
+				)
+			);
+		}
+
+		if ( count( $meta_query ) > 1 ) {
+			$query->set( 'meta_query', $meta_query );
 		}
 	}
 
