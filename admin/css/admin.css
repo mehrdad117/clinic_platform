@@ -1102,32 +1102,32 @@ body.clinic-service-admin .page-title-action:focus-visible {
 }
 
 /* Shared form controls: consistent dimensions, borders, and focus treatment. */
-body.clinic-professional-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+body.clinic-professional-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
 body.clinic-professional-admin select,
 body.clinic-professional-admin textarea,
-body.clinic-client-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+body.clinic-client-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
 body.clinic-client-admin select,
 body.clinic-client-admin textarea,
-body.clinic-appointment-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+body.clinic-appointment-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
 body.clinic-appointment-admin select,
 body.clinic-appointment-admin textarea,
-body.clinic-service-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+body.clinic-service-admin input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="hidden"]):not([type="file"]),
 body.clinic-service-admin select,
 body.clinic-service-admin textarea {
 	border-color: var(--cp-line-strong);
 	border-radius: var(--cp-radius-sm);
 	box-shadow: none;
 }
-body.clinic-professional-admin input:focus,
+body.clinic-professional-admin input:not([type="checkbox"]):not([type="radio"]):focus,
 body.clinic-professional-admin select:focus,
 body.clinic-professional-admin textarea:focus,
-body.clinic-client-admin input:focus,
+body.clinic-client-admin input:not([type="checkbox"]):not([type="radio"]):focus,
 body.clinic-client-admin select:focus,
 body.clinic-client-admin textarea:focus,
-body.clinic-appointment-admin input:focus,
+body.clinic-appointment-admin input:not([type="checkbox"]):not([type="radio"]):focus,
 body.clinic-appointment-admin select:focus,
 body.clinic-appointment-admin textarea:focus,
-body.clinic-service-admin input:focus,
+body.clinic-service-admin input:not([type="checkbox"]):not([type="radio"]):focus,
 body.clinic-service-admin select:focus,
 body.clinic-service-admin textarea:focus {
 	border-color: var(--cp-primary);
