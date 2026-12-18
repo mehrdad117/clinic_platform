@@ -390,13 +390,13 @@ class Clinic_Platform_Appointments {
 			return;
 		}
 
-		if ( ! $this->fits_working_hours( $professional_id, $start_for_day, $duration ) ) {
-			$this->fail_save( $post_id, $this->copy( 'The appointment falls outside this professional\'s configured working hours.', 'زمان نوبت خارج از ساعات کاری ثبت‌شده این متخصص است.' ) );
-			return;
-		}
 		$allowed_statuses = array( 'pending', 'confirmed', 'completed', 'cancelled', 'no_show' );
 		if ( ! in_array( $status, $allowed_statuses, true ) ) {
 			$status = 'pending';
+		}
+		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && ! $this->fits_working_hours( $professional_id, $start_for_day, $duration ) ) {
+			$this->fail_save( $post_id, $this->copy( 'The appointment falls outside this professional\'s configured working hours.', 'زمان نوبت خارج از ساعات کاری ثبت‌شده این متخصص است.' ) );
+			return;
 		}
 		$service_specialties = wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, array( 'fields' => 'ids' ) );
 		$professional_specialties = wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, array( 'fields' => 'ids' ) );
