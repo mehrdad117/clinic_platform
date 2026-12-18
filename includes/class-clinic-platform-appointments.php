@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Administrative appointment register.
  *
  * Uses the WordPress site timezone. This module is not a public booking engine
- * and does not yet provide atomic locking for concurrent external bookings.
+ * and serializes appointment saves with a database advisory lock to prevent
+ * concurrent admin requests from creating overlapping active bookings.
  */
 class Clinic_Platform_Appointments {
 
@@ -243,12 +244,42 @@ class Clinic_Platform_Appointments {
 		return $parsed instanceof DateTimeImmutable && ( false === $errors || ( 0 === $errors['warning_count'] && 0 === $errors['error_count'] ) ) && $parsed->format( 'Y-m-d H:i' ) === $date . ' ' . $time;
 	}
 
+	/**
+	 * Acquire one site-scoped scheduling lock for the duration of a save.
+	 * A single lock keeps compatibility with MySQL versions that allow only
+	 * one named lock per connection. Admin scheduling volume is intentionally
+	 * prioritized for correctness over parallel writes.
+	 *
+	 * @return string|false Lock name on success, false when unavailable.
+	 */
+	private function acquire_schedule_lock() {
+		global $wpdb;
+
+		$lock_name = 'cp_appt_' . md5( $wpdb->prefix . '|' . get_current_blog_id() );
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, %d )', $lock_name, 5 ) );
+
+		return '1' === (string) $locked ? $lock_name : false;
+	}
+
+	/**
+	 * Release the scheduling lock after the conflict check and metadata writes.
+	 *
+	 * @param string $lock_name Lock name returned by acquire_schedule_lock().
+	 */
+	private function release_schedule_lock( $lock_name ) {
+		global $wpdb;
+
+		if ( is_string( $lock_name ) && '' !== $lock_name ) {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock_name ) );
+		}
+	}
+
 	private function has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) {
 		$appointments = get_posts(
 			array(
 				'post_type' => self::POST_TYPE,
 				'post_status' => array( 'publish', 'private', 'draft', 'pending' ),
-				'posts_per_page' => 1000,
+				'posts_per_page' => -1,
 				'meta_query' => array(
 					array( 'key' => self::META_DATE, 'value' => $date, 'compare' => '=' ),
 					array( 'key' => self::META_STATUS, 'value' => array( 'pending', 'confirmed' ), 'compare' => 'IN' ),
@@ -364,29 +395,39 @@ class Clinic_Platform_Appointments {
 			$this->fail_save( $post_id, $this->copy( 'Choose a delivery mode assigned to the service and compatible with the professional.', 'شیوه‌ای انتخاب کنید که به خدمت و در صورت تعریف به متخصص متصل باشد.' ) );
 			return;
 		}
-		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && $this->has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) ) {
-			$this->fail_save( $post_id, $this->copy( 'Time conflict: this professional or client already has an overlapping pending/confirmed appointment.', 'تداخل زمانی: برای این متخصص یا مراجع در این بازه نوبت در انتظار یا تأییدشده دیگری ثبت شده است.' ) );
+		$lock_name = $this->acquire_schedule_lock();
+		if ( false === $lock_name ) {
+			$this->fail_save( $post_id, $this->copy( 'The scheduling system could not obtain a safe save lock. No changes were made; please retry.', 'قفل ایمن زمان‌بندی در دسترس نیست. تغییری ذخیره نشد؛ لطفاً دوباره تلاش کنید.' ) );
 			return;
 		}
 
-		$values = array(
-			self::META_CLIENT => $client_id,
-			self::META_PROFESSIONAL => $professional_id,
-			self::META_SERVICE => $service_id,
-			self::META_DATE => $date,
-			self::META_TIME => $time,
-			self::META_DURATION => $duration,
-			self::META_MODE => $mode_id,
-			self::META_STATUS => $status,
-		);
-		foreach ( $values as $key => $value ) {
-			update_post_meta( $post_id, $key, $value );
+		try {
+			if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && $this->has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) ) {
+				$this->fail_save( $post_id, $this->copy( 'Time conflict: this professional or client already has an overlapping pending/confirmed appointment.', 'تداخل زمانی: برای این متخصص یا مراجع در این بازه نوبت در انتظار یا تأییدشده دیگری ثبت شده است.' ) );
+				return;
+			}
+
+			$values = array(
+				self::META_CLIENT => $client_id,
+				self::META_PROFESSIONAL => $professional_id,
+				self::META_SERVICE => $service_id,
+				self::META_DATE => $date,
+				self::META_TIME => $time,
+				self::META_DURATION => $duration,
+				self::META_MODE => $mode_id,
+				self::META_STATUS => $status,
+			);
+			foreach ( $values as $key => $value ) {
+				update_post_meta( $post_id, $key, $value );
+			}
+			$reference = get_post_meta( $post_id, self::META_REFERENCE, true );
+			if ( ! is_string( $reference ) || '' === $reference ) {
+				update_post_meta( $post_id, self::META_REFERENCE, 'AP-' . gmdate( 'Y' ) . '-' . str_pad( (string) $post_id, 6, '0', STR_PAD_LEFT ) );
+			}
+			delete_transient( 'cp_appt_error_' . get_current_user_id() );
+		} finally {
+			$this->release_schedule_lock( $lock_name );
 		}
-		$reference = get_post_meta( $post_id, self::META_REFERENCE, true );
-		if ( ! is_string( $reference ) || '' === $reference ) {
-			update_post_meta( $post_id, self::META_REFERENCE, 'AP-' . gmdate( 'Y' ) . '-' . str_pad( (string) $post_id, 6, '0', STR_PAD_LEFT ) );
-		}
-		delete_transient( 'cp_appt_error_' . get_current_user_id() );
 	}
 
 	public function columns( $columns ) {
