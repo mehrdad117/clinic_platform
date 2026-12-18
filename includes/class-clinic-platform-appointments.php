@@ -155,13 +155,17 @@ class Clinic_Platform_Appointments {
 		}
 		if ( $service_id ) {
 			$service_mode_ids = wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
-			if ( ! is_wp_error( $service_mode_ids ) ) {
+			if ( is_wp_error( $service_mode_ids ) ) {
+				$mode_terms = array();
+			} else {
 				$mode_terms = array_intersect_key( $mode_terms, array_flip( array_map( 'absint', $service_mode_ids ) ) );
 			}
 		}
 		if ( $professional_id ) {
 			$professional_mode_ids = wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
-			if ( ! is_wp_error( $professional_mode_ids ) && ! empty( $professional_mode_ids ) ) {
+			if ( is_wp_error( $professional_mode_ids ) ) {
+				$mode_terms = array();
+			} elseif ( ! empty( $professional_mode_ids ) ) {
 				$mode_terms = array_intersect_key( $mode_terms, array_flip( array_map( 'absint', $professional_mode_ids ) ) );
 			}
 		}
@@ -334,9 +338,28 @@ class Clinic_Platform_Appointments {
 		if ( ! in_array( $status, $allowed_statuses, true ) ) {
 			$status = 'pending';
 		}
+		$service_specialties = wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, array( 'fields' => 'ids' ) );
+		$professional_specialties = wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, array( 'fields' => 'ids' ) );
+		if ( is_wp_error( $service_specialties ) || is_wp_error( $professional_specialties ) ) {
+			$this->fail_save( $post_id, $this->copy( 'Professional/service classifications could not be verified. Please try again.', 'دسته‌بندی تخصصی خدمت یا متخصص قابل بررسی نیست؛ لطفاً دوباره تلاش کنید.' ) );
+			return;
+		}
+		$service_specialties = array_map( 'absint', $service_specialties );
+		$professional_specialties = array_map( 'absint', $professional_specialties );
+		if ( ! empty( $service_specialties ) && ( empty( $professional_specialties ) || empty( array_intersect( $service_specialties, $professional_specialties ) ) ) ) {
+			$this->fail_save( $post_id, $this->copy( 'The selected professional is not assigned to a specialty required by this service.', 'تخصص ثبت‌شده متخصص با تخصص موردنیاز این خدمت هم‌خوانی ندارد.' ) );
+			return;
+		}
+
 		$service_modes = wp_get_object_terms( $service_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
 		$professional_modes = wp_get_object_terms( $professional_id, Clinic_Platform_Service_Catalog::MODE_TAXONOMY, array( 'fields' => 'ids' ) );
-		if ( is_wp_error( $service_modes ) || ! in_array( $mode_id, array_map( 'absint', $service_modes ), true ) || ( ! is_wp_error( $professional_modes ) && ! empty( $professional_modes ) && ! in_array( $mode_id, array_map( 'absint', $professional_modes ), true ) ) ) {
+		if ( is_wp_error( $service_modes ) || is_wp_error( $professional_modes ) ) {
+			$this->fail_save( $post_id, $this->copy( 'Delivery-mode compatibility could not be verified. Please try again.', 'سازگاری شیوه ارائه قابل بررسی نیست؛ لطفاً دوباره تلاش کنید.' ) );
+			return;
+		}
+		$service_modes = array_map( 'absint', $service_modes );
+		$professional_modes = array_map( 'absint', $professional_modes );
+		if ( ! in_array( $mode_id, $service_modes, true ) || ( ! empty( $professional_modes ) && ! in_array( $mode_id, $professional_modes, true ) ) ) {
 			$this->fail_save( $post_id, $this->copy( 'Choose a delivery mode assigned to the service and compatible with the professional.', 'شیوه‌ای انتخاب کنید که به خدمت و در صورت تعریف به متخصص متصل باشد.' ) );
 			return;
 		}
