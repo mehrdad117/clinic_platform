@@ -1226,3 +1226,20 @@ body.clinic-service-admin .button-primary:focus-visible {
 		transition: none;
 	}
 }
+
+/* Appointment list: keep wide operational tables inside a touch-scroll region. */
+@media (max-width: 782px) {
+	body.clinic-appointment-admin #posts-filter {
+		max-width: 100%;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		padding-bottom: 8px;
+	}
+	body.clinic-appointment-admin #posts-filter .wp-list-table {
+		margin-bottom: 4px;
+	}
+	body.clinic-appointment-admin #posts-filter:focus-within {
+		outline: 2px solid rgba(40, 125, 120, .18);
+		outline-offset: 2px;
+	}
+}
