@@ -322,6 +322,27 @@ clinic_platform_assert(
 	'Appointment editor does not offer unverified delivery modes after a taxonomy lookup error.'
 );
 
+$appointment_filter_js = file_get_contents( $root . '/admin/js/appointment-professional-filter.js' );
+clinic_platform_assert( false !== $appointment_filter_js, 'Appointment professional filter script is readable.' );
+clinic_platform_assert(
+	false !== strpos( $appointments, 'data-specialties=' )
+		&& false !== strpos( $appointments, 'data-specialty-error=' )
+		&& false !== strpos( $appointments, 'cp-appt-professional-feedback' ),
+	'Appointment selectors expose specialty metadata and accessible compatibility feedback.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointment_filter_js, 'serviceSelect.addEventListener' )
+		&& false !== strpos( $appointment_filter_js, 'professionalSelect.addEventListener' )
+		&& false !== strpos( $appointment_filter_js, 'option.hidden = !compatible' ),
+	'Appointment editor filters professionals live when the selected service changes.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointment_filter_js, 'preserveCurrent' )
+		&& false !== strpos( $appointment_filter_js, 'professionalSelect.value = \'\'' )
+		&& false !== strpos( $appointments, 'array_intersect( $service_specialties, $professional_specialties )' ),
+'Existing incompatible selections are flagged, changed selections are reset, and server-side validation remains authoritative.'
+);
+
 clinic_platform_assert(
 	false !== strpos( $appointments, 'Clinic_Platform_Clients::POST_TYPE' )
 		&& false !== strpos( $appointments, 'Clinic_Platform_Professionals::POST_TYPE' )
