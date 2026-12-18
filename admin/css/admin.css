@@ -196,3 +196,522 @@
 .cp-appointment-status.is-completed{background:#eaf1fa;color:#426c9c}
 .cp-appointment-status.is-cancelled,.cp-appointment-status.is-noshow{background:#f0f1f1;color:#69777a}
 @media(max-width:782px){.cp-appointment-form__grid{grid-template-columns:1fr}.cp-appointment-field--wide{grid-column:auto}.clinic-appointment-admin .wp-list-table{min-width:820px}.cp-appointment-form__reference{align-items:flex-start;flex-direction:column}}
+
+
+/* Dashboard refinement: clearer hierarchy, calmer surfaces, and stronger states. */
+.clinic-platform-wrap {
+	--cp-ink: #1d3438;
+	--cp-muted: #687d80;
+	--cp-line: #e2ebe8;
+	--cp-bg: #f3f7f6;
+	--cp-teal: #287d78;
+	max-width: 1480px;
+	margin-top: 28px;
+	padding-inline: 8px;
+}
+.clinic-platform-wrap.is-fa { padding-inline: 8px; }
+.cp-topbar {
+	position: relative;
+	align-items: center;
+	padding: 25px 28px;
+	border: 1px solid #dce9e5;
+	border-radius: 18px;
+	background: linear-gradient(118deg, #f1f8f6 0%, #fff 62%, #f5f8fc 100%);
+	box-shadow: 0 8px 26px rgba(35, 75, 70, .045);
+}
+.cp-topbar h1 { font-size: clamp(25px, 2.2vw, 32px); letter-spacing: -.025em; }
+.cp-topbar p { max-width: 660px; font-size: 13px; }
+.cp-top-actions { align-self: flex-start; }
+.cp-demo { letter-spacing: .07em; }
+.cp-metrics { gap: 16px; margin-bottom: 18px; }
+.cp-metric {
+	min-height: 132px;
+	padding: 20px 21px;
+	border-radius: 15px;
+	box-shadow: 0 5px 18px rgba(30, 65, 63, .045);
+	transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.cp-metric:hover { transform: translateY(-2px); border-color: #cbded9; box-shadow: 0 9px 24px rgba(30, 65, 63, .075); }
+.cp-metric strong { font-size: 30px; letter-spacing: -.035em; }
+.cp-metric-icon { width: 42px; height: 42px; border-radius: 13px; }
+.cp-main-grid { gap: 18px; margin-bottom: 28px; }
+.cp-panel { padding: 23px; border-radius: 15px; box-shadow: 0 5px 18px rgba(30, 65, 63, .04); }
+.cp-panel-heading { margin-bottom: 20px; }
+.cp-panel h2, .cp-section h2 { font-size: 16px; letter-spacing: -.01em; }
+.cp-table th { padding: 12px 10px; }
+.cp-table td { padding: 16px 10px; }
+.cp-section { margin: 28px 0; }
+.cp-section-heading { margin-bottom: 15px; }
+.cp-workspaces { gap: 14px; }
+.cp-workspace {
+	min-height: 82px;
+	padding: 17px;
+	border-radius: 13px;
+	box-shadow: 0 3px 12px rgba(30, 65, 63, .025);
+	transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.cp-workspace:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 65, 63, .06); }
+.cp-workspace-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 12px; }
+.cp-workspace-copy strong { font-size: 13px; }
+.cp-workspace-copy small { font-size: 11px; }
+.cp-quick-action { padding: 11px 15px; border-radius: 9px; transition: background .15s ease, border-color .15s ease; }
+.cp-placeholder { min-height: 220px; padding: 36px; }
+.cp-language, .cp-workspace, .cp-quick-action { outline-offset: 4px; }
+.is-fa .cp-topbar { text-align: right; }
+.is-fa .cp-eyebrow { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) {
+	.cp-metric, .cp-workspace, .cp-quick-action { transition: none; }
+	.cp-metric:hover, .cp-workspace:hover { transform: none; }
+}
+@media (max-width: 782px) {
+	.cp-topbar { padding: 20px; border-radius: 14px; }
+	.cp-top-actions { align-self: stretch; }
+	.cp-panel { padding: 17px; }
+}
+@media (max-width: 480px) {
+	.clinic-platform-wrap { padding-inline: 0; }
+	.cp-topbar { padding: 17px; }
+	.cp-metric { min-height: 112px; padding: 16px; }
+}
+
+
+/* Client directory: elevate the native WordPress list into a clinic workspace. */
+body.clinic-client-admin #wpcontent { background: #f4f7f6; }
+body.clinic-client-admin #wpbody-content { padding-bottom: 36px; }
+body.clinic-client-admin #wpbody-content > .wrap {
+	max-width: 1480px;
+	margin: 26px 26px 42px 0;
+	color: #20383b;
+}
+body.clinic-client-admin #wpbody-content > .wrap > h1 {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 0 0 18px;
+	color: #20383b;
+	font-size: 25px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+}
+body.clinic-client-admin #wpbody-content > .wrap > h1 .page-title-action {
+	margin-inline-start: 2px;
+	padding: 7px 13px;
+	border: 1px solid #287d78;
+	border-radius: 8px;
+	background: #287d78;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 650;
+	line-height: 1.5;
+	transition: background .15s ease, box-shadow .15s ease;
+}
+body.clinic-client-admin #wpbody-content > .wrap > h1 .page-title-action:hover {
+	border-color: #216b67;
+	background: #216b67;
+	color: #fff;
+	box-shadow: 0 4px 12px rgba(40,125,120,.16);
+}
+body.clinic-client-admin .cp-client-directory-intro {
+	margin: 0 0 20px !important;
+	padding: 17px 20px !important;
+	border-color: #f0dfbd !important;
+	border-inline-start-width: 4px !important;
+	border-radius: 11px !important;
+	background: #fffaf1 !important;
+	box-shadow: 0 3px 12px rgba(91,70,31,.035) !important;
+}
+body.clinic-client-admin .cp-client-directory-intro strong {
+	margin-bottom: 5px;
+	font-size: 13px;
+	font-weight: 750;
+}
+body.clinic-client-admin .cp-client-directory-intro p {
+	font-size: 12px;
+	line-height: 1.8;
+}
+body.clinic-client-admin .tablenav {
+	min-height: 42px;
+	margin: 0 0 10px;
+	padding: 0;
+}
+body.clinic-client-admin .tablenav.top { margin-top: 0; }
+body.clinic-client-admin .tablenav .actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+body.clinic-client-admin .tablenav select,
+body.clinic-client-admin .search-box input[type="search"] {
+	min-height: 38px;
+	padding: 0 11px;
+	border: 1px solid #dce6e3;
+	border-radius: 7px;
+	background-color: #fff;
+	color: #344d50;
+	box-shadow: none;
+}
+body.clinic-client-admin .tablenav .button,
+body.clinic-client-admin .search-box .button {
+	min-height: 38px;
+	padding: 0 14px;
+	border: 1px solid #cbdad6;
+	border-radius: 7px;
+	background: #fff;
+	color: #286e69;
+	font-weight: 650;
+}
+body.clinic-client-admin .tablenav .button:hover,
+body.clinic-client-admin .search-box .button:hover {
+	border-color: #287d78;
+	background: #f1f8f6;
+	color: #205e5a;
+}
+body.clinic-client-admin .tablenav .tablenav-pages {
+	color: #728487;
+	font-size: 12px;
+}
+body.clinic-client-admin .tablenav .tablenav-pages a,
+body.clinic-client-admin .tablenav .tablenav-pages span.current {
+	border-color: #dce6e3;
+	border-radius: 6px;
+}
+body.clinic-client-admin .wp-list-table {
+	overflow: hidden;
+	border: 1px solid #e1eae7;
+	border-spacing: 0;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 18px rgba(30,65,63,.035);
+}
+body.clinic-client-admin .wp-list-table thead th,
+body.clinic-client-admin .wp-list-table tfoot th {
+	padding-top: 13px;
+	padding-bottom: 13px;
+	border-bottom: 1px solid #e7eeeb;
+	background: #f7faf9;
+	color: #52696b;
+	font-size: 11px;
+	font-weight: 750;
+}
+body.clinic-client-admin .wp-list-table thead th a,
+body.clinic-client-admin .wp-list-table tfoot th a {
+	color: #426d6a;
+}
+body.clinic-client-admin .wp-list-table tbody td {
+	padding-top: 15px;
+	padding-bottom: 15px;
+	border-bottom-color: #edf2f0;
+	color: #40585a;
+	font-size: 12px;
+	vertical-align: middle;
+}
+body.clinic-client-admin .wp-list-table tbody tr:hover td {
+	background: #fbfdfc;
+}
+body.clinic-client-admin .wp-list-table .check-column {
+	padding-inline: 13px;
+}
+body.clinic-client-admin .wp-list-table .no-items td {
+	padding: 32px 18px;
+	background: #fff;
+	color: #849394;
+	font-size: 12px;
+	text-align: center;
+}
+body.clinic-client-admin .wp-list-table .column-title strong a {
+	color: #254c4c;
+	font-weight: 700;
+	text-decoration: none;
+}
+body.clinic-client-admin .wp-list-table .column-title strong a:hover {
+	color: #287d78;
+}
+body.clinic-client-admin .wp-list-table .column-client_code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 11px;
+	font-weight: 650;
+	color: #617779;
+}
+body.clinic-client-admin .cp-client-status,
+body.clinic-client-admin .cp-client-permission {
+	padding: 6px 10px;
+	font-size: 10px;
+	letter-spacing: .01em;
+}
+body.clinic-client-admin .search-box { margin-bottom: 10px; }
+body.clinic-client-admin .search-box input[type="search"] { min-width: 230px; }
+body.clinic-client-admin .subsubsub {
+	margin: 0 0 12px;
+	color: #809092;
+	font-size: 11px;
+}
+body.clinic-client-admin .subsubsub a { color: #52716f; }
+body.clinic-client-admin .subsubsub a.current { color: #203d3e; font-weight: 750; }
+body.clinic-client-admin .notice:not(.cp-client-directory-intro) {
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(30,65,63,.025);
+}
+body.clinic-client-admin input[type="checkbox"]:focus,
+body.clinic-client-admin input[type="search"]:focus,
+body.clinic-client-admin select:focus {
+	border-color: #287d78;
+	box-shadow: 0 0 0 1px #287d78;
+	outline: none;
+}
+@media (max-width: 782px) {
+	body.clinic-client-admin #wpbody-content > .wrap { margin: 18px 12px 30px 0; }
+	body.clinic-client-admin #wpbody-content > .wrap > h1 { flex-wrap: wrap; font-size: 22px; }
+	body.clinic-client-admin .tablenav .actions { flex-wrap: wrap; }
+	body.clinic-client-admin .search-box { float: none; margin: 10px 0; }
+	body.clinic-client-admin .search-box input[type="search"] { min-width: 0; width: min(100%, 260px); }
+}
+@media (prefers-reduced-motion: reduce) {
+	body.clinic-client-admin .page-title-action { transition: none; }
+}
+
+
+/* Appointment directory: consistent scheduling workspace, list and editor. */
+body.clinic-appointment-admin #wpcontent { background: #f4f7f6; }
+body.clinic-appointment-admin #wpbody-content { padding-bottom: 38px; }
+body.clinic-appointment-admin #wpbody-content > .wrap {
+	max-width: 1480px;
+	margin: 26px 26px 42px 0;
+	color: #20383b;
+}
+body.clinic-appointment-admin #wpbody-content > .wrap > h1 {
+	margin: 0 0 18px;
+	color: #20383b;
+	font-size: 25px;
+	font-weight: 750;
+	letter-spacing: -.02em;
+}
+body.clinic-appointment-admin #wpbody-content > .wrap > h1 .page-title-action {
+	margin-inline-start: 10px;
+	padding: 7px 13px;
+	border: 1px solid #287d78;
+	border-radius: 8px;
+	background: #287d78;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+body.clinic-appointment-admin #wpbody-content > .wrap > h1 .page-title-action:hover {
+	border-color: #216b67;
+	background: #216b67;
+	color: #fff;
+}
+body.clinic-appointment-admin .cp-appointment-directory-intro {
+	margin: 0 0 20px !important;
+	padding: 15px 19px !important;
+	border: 1px solid #dce9e8 !important;
+	border-inline-start: 4px solid #287d78 !important;
+	border-radius: 10px !important;
+	background: #f5faf8 !important;
+	box-shadow: 0 3px 12px rgba(30,65,63,.03) !important;
+}
+body.clinic-appointment-admin .cp-appointment-directory-intro:before { display: none; }
+body.clinic-appointment-admin .cp-appointment-directory-intro p {
+	margin: 0;
+	color: #637b7b;
+	font-size: 12px;
+	line-height: 1.8;
+}
+body.clinic-appointment-admin .cp-appointment-directory-intro strong {
+	margin-inline-end: 5px;
+	color: #245e5a;
+	font-size: 13px;
+	font-weight: 750;
+}
+body.clinic-appointment-admin .tablenav {
+	min-height: 42px;
+	margin: 0 0 10px;
+	padding: 0;
+}
+body.clinic-appointment-admin .tablenav .actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+body.clinic-appointment-admin .tablenav select,
+body.clinic-appointment-admin .tablenav input[type="date"],
+body.clinic-appointment-admin .search-box input[type="search"] {
+	min-height: 38px;
+	padding: 0 11px;
+	border: 1px solid #dce6e3;
+	border-radius: 7px;
+	background: #fff;
+	color: #344d50;
+	box-shadow: none;
+}
+body.clinic-appointment-admin .tablenav .button,
+body.clinic-appointment-admin .search-box .button {
+	min-height: 38px;
+	padding: 0 14px;
+	border: 1px solid #cbdad6;
+	border-radius: 7px;
+	background: #fff;
+	color: #286e69;
+	font-weight: 650;
+}
+body.clinic-appointment-admin .tablenav .button:hover,
+body.clinic-appointment-admin .search-box .button:hover {
+	border-color: #287d78;
+	background: #f1f8f6;
+	color: #205e5a;
+}
+body.clinic-appointment-admin .wp-list-table {
+	overflow: hidden;
+	border: 1px solid #e1eae7;
+	border-spacing: 0;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 18px rgba(30,65,63,.035);
+}
+body.clinic-appointment-admin .wp-list-table thead th,
+body.clinic-appointment-admin .wp-list-table tfoot th {
+	padding-top: 13px;
+	padding-bottom: 13px;
+	border-bottom: 1px solid #e7eeeb;
+	background: #f7faf9;
+	color: #52696b;
+	font-size: 11px;
+	font-weight: 750;
+}
+body.clinic-appointment-admin .wp-list-table thead th a,
+body.clinic-appointment-admin .wp-list-table tfoot th a { color: #426d6a; }
+body.clinic-appointment-admin .wp-list-table tbody td {
+	padding-top: 15px;
+	padding-bottom: 15px;
+	border-bottom-color: #edf2f0;
+	color: #40585a;
+	font-size: 12px;
+	vertical-align: middle;
+}
+body.clinic-appointment-admin .wp-list-table tbody tr:hover td { background: #fbfdfc; }
+body.clinic-appointment-admin .wp-list-table .no-items td {
+	padding: 34px 18px;
+	background: #fff;
+	color: #849394;
+	font-size: 12px;
+	text-align: center;
+}
+body.clinic-appointment-admin .wp-list-table .column-title strong a {
+	color: #254c4c;
+	font-weight: 700;
+	text-decoration: none;
+}
+body.clinic-appointment-admin .wp-list-table .column-title strong a:hover { color: #287d78; }
+body.clinic-appointment-admin .wp-list-table .column-appt_date {
+	min-width: 155px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 650;
+	color: #2f5555;
+}
+body.clinic-appointment-admin .wp-list-table .column-appt_client,
+body.clinic-appointment-admin .wp-list-table .column-appt_professional,
+body.clinic-appointment-admin .wp-list-table .column-appt_service { min-width: 135px; }
+body.clinic-appointment-admin .cp-appointment-status {
+	padding: 6px 10px;
+	font-size: 10px;
+	letter-spacing: .01em;
+}
+body.clinic-appointment-admin .search-box { margin-bottom: 10px; }
+body.clinic-appointment-admin .search-box input[type="search"] { min-width: 220px; }
+body.clinic-appointment-admin .tablenav .tablenav-pages {
+	color: #728487;
+	font-size: 12px;
+}
+body.clinic-appointment-admin .tablenav .tablenav-pages a,
+body.clinic-appointment-admin .tablenav .tablenav-pages span.current {
+	border-color: #dce6e3;
+	border-radius: 6px;
+}
+body.clinic-appointment-admin .cp-appointment-form {
+	max-width: 1080px;
+	padding: 4px 2px 12px;
+}
+body.clinic-appointment-admin .cp-appointment-form__notice {
+	margin: 8px 0 18px;
+	padding: 16px 19px;
+	border-radius: 10px;
+	box-shadow: 0 3px 12px rgba(30,65,63,.025);
+}
+body.clinic-appointment-admin .cp-appointment-form__reference {
+	margin-bottom: 16px;
+	padding: 13px 16px;
+	border-radius: 9px;
+}
+body.clinic-appointment-admin .cp-appointment-form__grid { gap: 14px; }
+body.clinic-appointment-admin .cp-appointment-field {
+	padding: 16px;
+	border-color: #e2ebe8;
+	border-radius: 10px;
+	box-shadow: 0 2px 8px rgba(30,65,63,.02);
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+body.clinic-appointment-admin .cp-appointment-field:focus-within {
+	border-color: #b6d2cb;
+	box-shadow: 0 0 0 2px rgba(40,125,120,.07);
+}
+body.clinic-appointment-admin .cp-appointment-field label {
+	font-size: 12px;
+	font-weight: 750;
+}
+body.clinic-appointment-admin .cp-appointment-field input,
+body.clinic-appointment-admin .cp-appointment-field select {
+	min-height: 42px;
+	padding-inline: 11px;
+	border-color: #d8e2df;
+	border-radius: 7px;
+	background-color: #fff;
+	color: #344d50;
+}
+body.clinic-appointment-admin .cp-appointment-field input:focus,
+body.clinic-appointment-admin .cp-appointment-field select:focus {
+	border-color: #287d78;
+	box-shadow: 0 0 0 1px #287d78;
+	outline: none;
+}
+body.clinic-appointment-admin .cp-appointment-field .description {
+	font-size: 11px;
+	line-height: 1.75;
+}
+body.clinic-appointment-admin #titlediv #title {
+	min-height: 44px;
+	padding: 7px 12px;
+	border-color: #d8e2df;
+	border-radius: 8px;
+	box-shadow: none;
+}
+body.clinic-appointment-admin #titlediv #title:focus {
+	border-color: #287d78;
+	box-shadow: 0 0 0 1px #287d78;
+}
+body.clinic-appointment-admin .postbox {
+	border-color: #e1e9e7;
+	border-radius: 9px;
+	box-shadow: 0 2px 8px rgba(34,65,66,.025);
+}
+body.clinic-appointment-admin .postbox-header { border-bottom-color: #edf1f0; }
+body.clinic-appointment-admin input[type="checkbox"]:focus,
+body.clinic-appointment-admin input[type="search"]:focus,
+body.clinic-appointment-admin select:focus {
+	border-color: #287d78;
+	box-shadow: 0 0 0 1px #287d78;
+	outline: none;
+}
+@media (max-width: 782px) {
+	body.clinic-appointment-admin #wpbody-content > .wrap { margin: 18px 12px 30px 0; }
+	body.clinic-appointment-admin #wpbody-content > .wrap > h1 { font-size: 22px; }
+	body.clinic-appointment-admin .tablenav .actions { flex-wrap: wrap; }
+	body.clinic-appointment-admin .search-box { float: none; margin: 10px 0; }
+	body.clinic-appointment-admin .search-box input[type="search"] { min-width: 0; width: min(100%, 260px); }
+	body.clinic-appointment-admin .wp-list-table { min-width: 850px; }
+	body.clinic-appointment-admin .cp-appointment-form__grid { grid-template-columns: 1fr; }
+	body.clinic-appointment-admin .cp-appointment-field--wide { grid-column: auto; }
+	body.clinic-appointment-admin .cp-appointment-form__reference { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body.clinic-appointment-admin .cp-appointment-field { transition: none; }
+}

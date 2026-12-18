@@ -8,10 +8,12 @@ on:
       - feature/service-catalog-v1
       - feature/professional-management-v1
       - quality/hardening-v1
+      - feature/appointment-management-v1
   push:
     branches:
       - 'feature/**'
       - 'quality/**'
+      - 'fix/**'
 
 jobs:
   php-lint:

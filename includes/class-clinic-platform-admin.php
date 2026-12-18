@@ -119,11 +119,14 @@ class Clinic_Platform_Admin {
 			}
 		}
 
+		$admin_css_file = CLINIC_PLATFORM_PATH . 'admin/css/admin.css';
+		$admin_css_version = file_exists( $admin_css_file ) ? (string) filemtime( $admin_css_file ) : CLINIC_PLATFORM_VERSION;
+
 		wp_enqueue_style(
 			'clinic-platform-admin',
 			CLINIC_PLATFORM_URL . 'admin/css/admin.css',
 			array(),
-			CLINIC_PLATFORM_VERSION
+			$admin_css_version
 		);
 	}
 
