@@ -274,6 +274,29 @@ class Clinic_Platform_Appointments {
 		}
 	}
 
+
+	/**
+	 * Checks whether an appointment fits inside the professional's weekly hours.
+	 * Unconfigured legacy profiles remain unrestricted; configured schedules fail closed.
+	 *
+	 * @param int               $professional_id Professional post ID.
+	 * @param DateTimeImmutable $start           Appointment start in site timezone.
+	 * @param int               $duration        Appointment duration in minutes.
+	 * @return bool
+	 */
+	private function fits_working_hours( $professional_id, $start, $duration ) {
+		$hours = get_post_meta( $professional_id, Clinic_Platform_Professionals::META_WORKING_HOURS, true );
+		if ( empty( $hours ) ) { return true; }
+		if ( ! is_array( $hours ) ) { return false; }
+		$day = (int) $start->format( 'w' );
+		if ( ! isset( $hours[ $day ] ) || ! is_array( $hours[ $day ] ) || ! isset( $hours[ $day ]['start'], $hours[ $day ]['end'] ) ) { return false; }
+		$from = $hours[ $day ]['start'];
+		$to = $hours[ $day ]['end'];
+		if ( ! is_string( $from ) || ! is_string( $to ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $from ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $to ) || $from >= $to ) { return false; }
+		$end = $start->modify( '+' . absint( $duration ) . ' minutes' );
+		return $start->format( 'H:i' ) >= $from && $end->format( 'Y-m-d' ) === $start->format( 'Y-m-d' ) && $end->format( 'H:i' ) <= $to;
+	}
+
 	private function has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) {
 		$appointments = get_posts(
 			array(
@@ -364,6 +387,11 @@ class Clinic_Platform_Appointments {
 		$start_for_day = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $date . ' ' . $time, wp_timezone() );
 		if ( ! $start_for_day || $start_for_day->modify( '+' . $duration . ' minutes' )->format( 'Y-m-d' ) !== $date ) {
 			$this->fail_save( $post_id, $this->copy( 'The appointment must end before midnight. Split overnight work into separate appointments.', 'نوبت باید پیش از نیمه‌شب پایان یابد؛ فعالیت شبانه را به نوبت‌های جدا تقسیم کنید.' ) );
+			return;
+		}
+
+		if ( ! $this->fits_working_hours( $professional_id, $start_for_day, $duration ) ) {
+			$this->fail_save( $post_id, $this->copy( 'The appointment falls outside this professional\'s configured working hours.', 'زمان نوبت خارج از ساعات کاری ثبت‌شده این متخصص است.' ) );
 			return;
 		}
 		$allowed_statuses = array( 'pending', 'confirmed', 'completed', 'cancelled', 'no_show' );
