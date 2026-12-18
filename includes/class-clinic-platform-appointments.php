@@ -297,6 +297,21 @@ class Clinic_Platform_Appointments {
 		return $start->format( 'H:i' ) >= $from && $end->format( 'Y-m-d' ) === $start->format( 'Y-m-d' ) && $end->format( 'H:i' ) <= $to;
 	}
 
+
+	/**
+	 * Determines whether a professional is unavailable for the entire date.
+	 *
+	 * @param int    $professional_id Professional post ID.
+	 * @param string $date            Date in site-local Y-m-d format.
+	 * @return bool
+	 */
+	private function is_unavailable_date( $professional_id, $date ) {
+		$dates = get_post_meta( $professional_id, Clinic_Platform_Professionals::META_UNAVAILABLE_DATES, true );
+		if ( empty( $dates ) ) { return false; }
+		if ( ! is_array( $dates ) ) { return true; }
+		return in_array( $date, $dates, true );
+	}
+
 	private function has_conflict( $post_id, $professional_id, $client_id, $date, $time, $duration ) {
 		$appointments = get_posts(
 			array(
@@ -393,6 +408,11 @@ class Clinic_Platform_Appointments {
 		$allowed_statuses = array( 'pending', 'confirmed', 'completed', 'cancelled', 'no_show' );
 		if ( ! in_array( $status, $allowed_statuses, true ) ) {
 			$status = 'pending';
+		}
+
+		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && $this->is_unavailable_date( $professional_id, $date ) ) {
+			$this->fail_save( $post_id, $this->copy( 'The professional is marked unavailable on this date.', 'این متخصص در تاریخ انتخاب‌شده در دسترس نیست.' ) );
+			return;
 		}
 		if ( in_array( $status, array( 'pending', 'confirmed' ), true ) && ! $this->fits_working_hours( $professional_id, $start_for_day, $duration ) ) {
 			$this->fail_save( $post_id, $this->copy( 'The appointment falls outside this professional\'s configured working hours.', 'زمان نوبت خارج از ساعات کاری ثبت‌شده این متخصص است.' ) );

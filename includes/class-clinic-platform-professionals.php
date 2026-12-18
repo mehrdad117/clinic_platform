@@ -25,6 +25,7 @@ class Clinic_Platform_Professionals {
 	const META_LANGUAGES   = '_clinic_professional_languages';
 	const META_STATUS      = '_clinic_professional_status';
 	const META_WORKING_HOURS = '_clinic_professional_working_hours';
+	const META_UNAVAILABLE_DATES = '_clinic_professional_unavailable_dates';
 
 	const NONCE_ACTION = 'clinic_professional_save_profile';
 	const NONCE_NAME   = 'clinic_professional_profile_nonce';
@@ -218,6 +219,17 @@ class Clinic_Platform_Professionals {
 				</div>
 			</div>
 
+
+			<?php
+			$unavailable_dates = get_post_meta( $post->ID, self::META_UNAVAILABLE_DATES, true );
+			$unavailable_dates = is_array( $unavailable_dates ) ? $unavailable_dates : array();
+			?>
+			<div class="cp-professional-form__footer cp-professional-time-off">
+				<strong><?php echo esc_html( $this->copy( 'Full-day leave and holidays', 'مرخصی و تعطیلات تمام‌روز' ) ); ?></strong>
+				<p><?php echo esc_html( $this->copy( 'Enter unavailable dates, one per line, using YYYY-MM-DD (Gregorian). Active appointments cannot be scheduled on these dates.', 'تاریخ‌های عدم دسترسی را هرکدام در یک خط و با قالب میلادی YYYY-MM-DD وارد کنید. در این تاریخ‌ها نوبت فعال ثبت نمی‌شود.' ) ); ?></p>
+				<textarea class="large-text" rows="4" name="clinic_professional_unavailable_dates" placeholder="2027-01-01&#10;2027-01-02"><?php echo esc_textarea( implode( "\n", $unavailable_dates ) ); ?></textarea>
+			</div>
+
 			<div class="cp-professional-form__footer">
 				<strong><?php echo esc_html( $this->copy( 'Classifications', 'دسته‌بندی‌های حرفه‌ای' ) ); ?></strong>
 				<p><?php echo esc_html( $this->copy( 'Assign specialties and delivery modes in the taxonomy panels. These are shared with the service catalog.', 'تخصص‌ها و شیوه‌های ارائه را از پنل‌های دسته‌بندی انتخاب کنید. این دسته‌بندی‌ها با کاتالوگ خدمات مشترک هستند.' ) ); ?></p>
@@ -278,6 +290,32 @@ class Clinic_Platform_Professionals {
 			: 'active';
 		$status = in_array( $status, array( 'active', 'inactive' ), true ) ? $status : 'active';
 		update_post_meta( $post_id, self::META_STATUS, $status );
+
+
+		if ( isset( $_POST['clinic_professional_unavailable_dates'] ) && is_string( $_POST['clinic_professional_unavailable_dates'] ) ) {
+			$raw_dates = trim( wp_unslash( $_POST['clinic_professional_unavailable_dates'] ) );
+			if ( '' === $raw_dates ) {
+				delete_post_meta( $post_id, self::META_UNAVAILABLE_DATES );
+			} else {
+				$lines = preg_split( '/[\\r\\n,]+/', $raw_dates );
+				$clean_dates = array();
+				$all_dates_valid = ! empty( $lines );
+				foreach ( $lines as $line ) {
+					$date = trim( sanitize_text_field( $line ) );
+					if ( '' === $date ) { continue; }
+					if ( ! preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $date, $parts ) || ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+						$all_dates_valid = false;
+						break;
+					}
+					$clean_dates[] = $date;
+				}
+				if ( $all_dates_valid && ! empty( $clean_dates ) ) {
+					$clean_dates = array_values( array_unique( $clean_dates ) );
+					sort( $clean_dates );
+					update_post_meta( $post_id, self::META_UNAVAILABLE_DATES, $clean_dates );
+				}
+			}
+		}
 
 		if ( isset( $_POST['clinic_professional_hours_present'] ) ) {
 			$submitted_hours = isset( $_POST['clinic_professional_hours'] ) && is_array( $_POST['clinic_professional_hours'] ) ? wp_unslash( $_POST['clinic_professional_hours'] ) : array();
