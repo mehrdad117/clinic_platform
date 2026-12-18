@@ -373,22 +373,45 @@ class Clinic_Platform_Professionals {
 			return;
 		}
 
+		// Keep existing constraints as a nested group so their relation is preserved.
+		$meta_query = array();
+		$existing_meta_query = $query->get( 'meta_query' );
+		if ( is_array( $existing_meta_query ) && ! empty( $existing_meta_query ) ) {
+			$meta_query[] = $existing_meta_query;
+		}
+		$has_meta_constraints = ! empty( $meta_query );
+
 		$status = isset( $_GET['professional_status'] ) && is_string( $_GET['professional_status'] )
 			? sanitize_key( wp_unslash( $_GET['professional_status'] ) )
 			: '';
 		if ( in_array( $status, array( 'active', 'inactive' ), true ) ) {
-			$query->set(
-				'meta_query',
-				array(
+			if ( 'active' === $status ) {
+				// Older profiles without an explicit status are displayed as active.
+				$meta_query['professional_status_filter'] = array(
+					'relation' => 'OR',
 					array(
 						'key'   => self::META_STATUS,
-						'value' => $status,
+						'value' => 'active',
 					),
-				)
-			);
+					array(
+						'key'     => self::META_STATUS,
+						'compare' => 'NOT EXISTS',
+					),
+				);
+			} else {
+				$meta_query['professional_status_filter'] = array(
+					'key'   => self::META_STATUS,
+					'value' => $status,
+				);
+			}
+			$has_meta_constraints = true;
 		}
 
 		$tax_query = array();
+		$existing_tax_query = $query->get( 'tax_query' );
+		if ( is_array( $existing_tax_query ) && ! empty( $existing_tax_query ) ) {
+			$tax_query[] = $existing_tax_query;
+		}
 		foreach ( array( Clinic_Platform_Service_Catalog::SPECIALTY_TAXONOMY, Clinic_Platform_Service_Catalog::MODE_TAXONOMY ) as $taxonomy ) {
 			if ( isset( $_GET[ $taxonomy ] ) && is_string( $_GET[ $taxonomy ] ) ) {
 				$term = sanitize_title( wp_unslash( $_GET[ $taxonomy ] ) );
@@ -403,7 +426,7 @@ class Clinic_Platform_Professionals {
 		}
 		if ( ! empty( $tax_query ) ) {
 			if ( count( $tax_query ) > 1 ) {
-				$tax_query['relation'] = 'AND';
+				$tax_query = array_merge( array( 'relation' => 'AND' ), $tax_query );
 			}
 			$query->set( 'tax_query', $tax_query );
 		}
@@ -412,8 +435,27 @@ class Clinic_Platform_Professionals {
 			? sanitize_key( wp_unslash( $_GET['orderby'] ) )
 			: '';
 		if ( in_array( $orderby, array( 'professional_role', 'professional_status' ), true ) ) {
-			$query->set( 'meta_key', ( 'professional_role' === $orderby ) ? self::META_TITLE : self::META_STATUS );
-			$query->set( 'orderby', 'meta_value' );
+			$sort_key = ( 'professional_role' === $orderby ) ? self::META_TITLE : self::META_STATUS;
+			$meta_query['professional_sort'] = array(
+				'key'     => $sort_key,
+				'compare' => 'EXISTS',
+				'type'    => 'CHAR',
+			);
+			$has_meta_constraints = true;
+
+			$order = strtoupper( (string) $query->get( 'order' ) );
+			$order = in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'ASC';
+			$query->set(
+				'orderby',
+				array(
+					'professional_sort' => $order,
+					'title'             => 'ASC',
+				)
+			);
+		}
+
+		if ( $has_meta_constraints ) {
+			$query->set( 'meta_query', $meta_query );
 		}
 	}
 
