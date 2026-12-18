@@ -388,6 +388,13 @@ clinic_platform_assert(
 		&& false !== strpos( $professionals, 'Weekly working hours' ),
 	'Professional profiles validate weekly working windows and preserve saved hours after invalid submissions.'
 );
+
+clinic_platform_assert(
+	false !== strpos( $professionals, '$all_enabled_days_valid = true;' )
+		&& false !== strpos( $professionals, '$all_enabled_days_valid = false;' )
+		&& false !== strpos( $professionals, 'elseif ( $all_enabled_days_valid && ! empty( $clean_hours ) )' ),
+	'Weekly working-hour updates are atomic: one invalid enabled day prevents partial replacement of the saved schedule.'
+);
 clinic_platform_assert(
 	false !== strpos( $appointments, 'fits_working_hours' )
 		&& false !== strpos( $appointments, 'in_array( $status, array( \'pending\', \'confirmed\' ), true )' )
