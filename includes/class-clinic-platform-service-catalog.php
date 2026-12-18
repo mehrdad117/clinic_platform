@@ -45,6 +45,7 @@ class Clinic_Platform_Service_Catalog {
 		add_action( 'admin_init', array( $this, 'maybe_flush_rewrite_rules' ) );
 		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 		add_action( 'admin_notices', array( $this, 'render_admin_intro' ) );
+		add_action( 'admin_notices', array( $this, 'render_taxonomy_admin_intro' ) );
 	}
 
 	/** Adds a scoped class to service catalog administration screens. */
@@ -99,6 +100,40 @@ class Clinic_Platform_Service_Catalog {
 				: 'Manage the services presented by the clinic. Keep each description clear and its classifications accurate.' );
 		?>
 		<div class="notice notice-info cp-service-admin-intro">
+			<strong><?php echo esc_html( $title ); ?></strong>
+			<p><?php echo esc_html( $message ); ?></p>
+		</div>
+		<?php
+	}
+
+	/** Adds focused guidance to service classification screens. */
+	public function render_taxonomy_admin_intro() {
+		if ( ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || empty( $screen->taxonomy ) ) {
+			return;
+		}
+
+		$taxonomy_labels = array(
+			self::SPECIALTY_TAXONOMY    => array( 'تخصص‌ها', 'Specialties', 'تخصص‌های قابل ارائه کلینیک را تعریف کنید تا خدمات و متخصصان به‌درستی دسته‌بندی شوند.', 'Define clinic specialties to classify services and professionals consistently.' ),
+			self::CONDITION_TAXONOMY    => array( 'گروه‌های هدف و شرایط', 'Conditions & populations', 'گروه‌های هدف یا شرایط مرتبط با خدمات را با نام‌های روشن و بدون موارد تکراری ثبت کنید.', 'Use clear, non-duplicated labels for populations and conditions related to services.' ),
+			self::INTERVENTION_TAXONOMY => array( 'روش‌های مداخله', 'Interventions', 'روش‌ها و رویکردهای مداخله را با اصطلاحات یکدست ثبت کنید.', 'Keep intervention and treatment approach labels consistent.' ),
+			self::MODE_TAXONOMY        => array( 'شیوه‌های ارائه', 'Delivery modes', 'شیوه ارائه خدمت مانند آنلاین، حضوری یا ترکیبی را مشخص کنید.', 'Specify how each service is delivered, such as online, in person, or hybrid.' ),
+		);
+
+		if ( ! isset( $taxonomy_labels[ $screen->taxonomy ] ) ) {
+			return;
+		}
+
+		$copy = $taxonomy_labels[ $screen->taxonomy ];
+		$is_fa = is_rtl();
+		$title = $is_fa ? $copy[0] : $copy[1];
+		$message = $is_fa ? $copy[2] : $copy[3];
+		?>
+		<div class="notice notice-info cp-service-taxonomy-intro">
 			<strong><?php echo esc_html( $title ); ?></strong>
 			<p><?php echo esc_html( $message ); ?></p>
 		</div>
