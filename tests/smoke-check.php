@@ -306,6 +306,21 @@ clinic_platform_assert(
 	'Appointment scheduling checks overlapping client/professional bookings using the site timezone.'
 );
 clinic_platform_assert(
+	false !== strpos( $appointments, 'SELECT GET_LOCK' )
+		&& false !== strpos( $appointments, 'SELECT RELEASE_LOCK' )
+		&& false !== strpos( $appointments, 'finally {' ),
+	'Appointment saves acquire a database advisory lock and always release it after conflict checking and metadata writes.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, "'posts_per_page' => -1" ),
+	'Appointment conflict detection does not silently ignore matching appointments beyond a fixed 1000-record limit.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'The scheduling system could not obtain a safe save lock' )
+		&& false !== strpos( $appointments, 'No changes were made; please retry.' ),
+	'Appointment saves fail safely without writing when the scheduling lock cannot be obtained.'
+);
+clinic_platform_assert(
 	false !== strpos( $appointments, 'SPECIALTY_TAXONOMY' )
 		&& false !== strpos( $appointments, 'array_intersect( $service_specialties, $professional_specialties )' )
 		&& false !== strpos( $appointments, 'not assigned to a specialty required by this service' ),
