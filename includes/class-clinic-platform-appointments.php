@@ -470,6 +470,12 @@ class Clinic_Platform_Appointments {
 		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
 			return;
 		}
+
+		// Give the appointment directory context without repeating the form notice.
+		if ( 'edit' === $screen->base ) {
+			echo '<div class="notice notice-info cp-appointment-directory-intro"><p><strong>' . esc_html( $this->copy( 'Private appointment schedule', 'برنامه داخلی نوبت‌های کلینیک' ) ) . '</strong> ' . esc_html( $this->copy( 'This workspace is for internal scheduling. Confirm the client, professional, service, and site timezone before saving. It does not send reminders or collect payments.', 'این بخش برای زمان‌بندی داخلی است. پیش از ذخیره، مراجع، متخصص، خدمت و منطقه زمانی سایت را بررسی کنید. این بخش یادآوری ارسال نمی‌کند و پرداخت دریافت نمی‌کند.' ) ) . '</p></div>';
+		}
+
 		$message = get_transient( 'cp_appt_error_' . get_current_user_id() );
 		if ( is_string( $message ) && '' !== $message ) {
 			delete_transient( 'cp_appt_error_' . get_current_user_id() );
