@@ -24,6 +24,7 @@ class Clinic_Platform_Professionals {
 	const META_CREDENTIALS = '_clinic_professional_credentials';
 	const META_LANGUAGES   = '_clinic_professional_languages';
 	const META_STATUS      = '_clinic_professional_status';
+	const META_WORKING_HOURS = '_clinic_professional_working_hours';
 
 	const NONCE_ACTION = 'clinic_professional_save_profile';
 	const NONCE_NAME   = 'clinic_professional_profile_nonce';
@@ -192,6 +193,31 @@ class Clinic_Platform_Professionals {
 				</div>
 			</div>
 
+
+			<div class="cp-professional-form__footer cp-professional-hours">
+				<strong><?php echo esc_html( $this->copy( 'Weekly working hours', 'ساعات کاری هفتگی' ) ); ?></strong>
+				<p><?php echo esc_html( $this->copy( 'Set one continuous working window for each available day. Leave a day unchecked when unavailable.', 'برای هر روز کاری یک بازه پیوسته تعیین کنید. روزهای غیرکاری را بدون انتخاب باقی بگذارید.' ) ); ?></p>
+				<input type="hidden" name="clinic_professional_hours_present" value="1" />
+				<div class="cp-professional-hours__grid">
+				<?php
+				$working_hours = get_post_meta( $post->ID, self::META_WORKING_HOURS, true );
+				$working_hours = is_array( $working_hours ) ? $working_hours : array();
+				$weekdays = array( 0 => $this->copy( 'Sunday', 'یکشنبه' ), 1 => $this->copy( 'Monday', 'دوشنبه' ), 2 => $this->copy( 'Tuesday', 'سه‌شنبه' ), 3 => $this->copy( 'Wednesday', 'چهارشنبه' ), 4 => $this->copy( 'Thursday', 'پنجشنبه' ), 5 => $this->copy( 'Friday', 'جمعه' ), 6 => $this->copy( 'Saturday', 'شنبه' ) );
+				foreach ( $weekdays as $day => $day_label ) :
+					$day_hours = isset( $working_hours[ $day ] ) && is_array( $working_hours[ $day ] ) ? $working_hours[ $day ] : array();
+					$enabled = isset( $day_hours['start'], $day_hours['end'] );
+					$start = $enabled && is_string( $day_hours['start'] ) ? $day_hours['start'] : '09:00';
+					$end = $enabled && is_string( $day_hours['end'] ) ? $day_hours['end'] : '17:00';
+				?>
+					<div class="cp-professional-hours__row">
+						<label><input type="checkbox" name="clinic_professional_hours[<?php echo esc_attr( $day ); ?>][enabled]" value="1" <?php checked( $enabled ); ?> /> <?php echo esc_html( $day_label ); ?></label>
+						<label><?php echo esc_html( $this->copy( 'From', 'از' ) ); ?> <input type="time" name="clinic_professional_hours[<?php echo esc_attr( $day ); ?>][start]" value="<?php echo esc_attr( $start ); ?>" /></label>
+						<label><?php echo esc_html( $this->copy( 'To', 'تا' ) ); ?> <input type="time" name="clinic_professional_hours[<?php echo esc_attr( $day ); ?>][end]" value="<?php echo esc_attr( $end ); ?>" /></label>
+					</div>
+				<?php endforeach; ?>
+				</div>
+			</div>
+
 			<div class="cp-professional-form__footer">
 				<strong><?php echo esc_html( $this->copy( 'Classifications', 'دسته‌بندی‌های حرفه‌ای' ) ); ?></strong>
 				<p><?php echo esc_html( $this->copy( 'Assign specialties and delivery modes in the taxonomy panels. These are shared with the service catalog.', 'تخصص‌ها و شیوه‌های ارائه را از پنل‌های دسته‌بندی انتخاب کنید. این دسته‌بندی‌ها با کاتالوگ خدمات مشترک هستند.' ) ); ?></p>
@@ -252,6 +278,21 @@ class Clinic_Platform_Professionals {
 			: 'active';
 		$status = in_array( $status, array( 'active', 'inactive' ), true ) ? $status : 'active';
 		update_post_meta( $post_id, self::META_STATUS, $status );
+
+		if ( isset( $_POST['clinic_professional_hours_present'] ) ) {
+			$submitted_hours = isset( $_POST['clinic_professional_hours'] ) && is_array( $_POST['clinic_professional_hours'] ) ? wp_unslash( $_POST['clinic_professional_hours'] ) : array();
+			$clean_hours = array();
+			foreach ( range( 0, 6 ) as $day ) {
+				if ( ! isset( $submitted_hours[ $day ] ) || ! is_array( $submitted_hours[ $day ] ) || empty( $submitted_hours[ $day ]['enabled'] ) ) { continue; }
+				$day_data = $submitted_hours[ $day ];
+				$start = isset( $day_data['start'] ) && is_string( $day_data['start'] ) ? sanitize_text_field( $day_data['start'] ) : '';
+				$end = isset( $day_data['end'] ) && is_string( $day_data['end'] ) ? sanitize_text_field( $day_data['end'] ) : '';
+				if ( ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $start ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $end ) || $start >= $end ) { continue; }
+				$clean_hours[ $day ] = array( 'start' => $start, 'end' => $end );
+			}
+			if ( empty( $clean_hours ) ) { delete_post_meta( $post_id, self::META_WORKING_HOURS ); }
+			else { update_post_meta( $post_id, self::META_WORKING_HOURS, $clean_hours ); }
+		}
 	}
 
 	/** Adds operational columns to the directory table. */
