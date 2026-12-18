@@ -26,6 +26,7 @@ class Clinic_Platform_Professionals {
 	const META_STATUS      = '_clinic_professional_status';
 	const META_WORKING_HOURS = '_clinic_professional_working_hours';
 	const META_UNAVAILABLE_DATES = '_clinic_professional_unavailable_dates';
+	const META_UNAVAILABLE_SLOTS = '_clinic_professional_unavailable_slots';
 
 	const NONCE_ACTION = 'clinic_professional_save_profile';
 	const NONCE_NAME   = 'clinic_professional_profile_nonce';
@@ -230,6 +231,22 @@ class Clinic_Platform_Professionals {
 				<textarea class="large-text" rows="4" name="clinic_professional_unavailable_dates" placeholder="2027-01-01&#10;2027-01-02"><?php echo esc_textarea( implode( "\n", $unavailable_dates ) ); ?></textarea>
 			</div>
 
+			<?php
+			$unavailable_slots = get_post_meta( $post->ID, self::META_UNAVAILABLE_SLOTS, true );
+			$unavailable_slots = is_array( $unavailable_slots ) ? $unavailable_slots : array();
+			$slot_lines = array();
+			foreach ( $unavailable_slots as $slot ) {
+				if ( is_array( $slot ) && isset( $slot['date'], $slot['start'], $slot['end'] ) ) {
+					$slot_lines[] = $slot['date'] . ',' . $slot['start'] . ',' . $slot['end'];
+				}
+			}
+			?>
+			<div class="cp-professional-form__footer cp-professional-time-off-slots">
+				<strong><?php echo esc_html( $this->copy( 'Partial-day unavailability', 'عدم دسترسی در بخشی از روز' ) ); ?></strong>
+				<p><?php echo esc_html( $this->copy( 'Enter one date-specific unavailable interval per line: YYYY-MM-DD,HH:MM,HH:MM (Gregorian date, start, end). Example: 2027-01-12,10:30,11:30. Any overlapping active appointment will be blocked. These entries do not repeat weekly.', 'هر بازه عدم دسترسی را در یک خط با قالب تاریخ میلادی، ساعت شروع و پایان وارد کنید: YYYY-MM-DD,HH:MM,HH:MM. مثال: 2027-01-12,10:30,11:30. هر نوبت فعالی که با این بازه هم‌پوشانی داشته باشد ثبت نمی‌شود. این بازه‌ها تکرار هفتگی ندارند.' ) ); ?></p>
+				<textarea class="large-text" rows="4" name="clinic_professional_unavailable_slots" placeholder="2027-01-12,10:30,11:30&#10;2027-01-15,14:00,15:00"><?php echo esc_textarea( implode( "\n", $slot_lines ) ); ?></textarea>
+			</div>
+
 			<div class="cp-professional-form__footer">
 				<strong><?php echo esc_html( $this->copy( 'Classifications', 'دسته‌بندی‌های حرفه‌ای' ) ); ?></strong>
 				<p><?php echo esc_html( $this->copy( 'Assign specialties and delivery modes in the taxonomy panels. These are shared with the service catalog.', 'تخصص‌ها و شیوه‌های ارائه را از پنل‌های دسته‌بندی انتخاب کنید. این دسته‌بندی‌ها با کاتالوگ خدمات مشترک هستند.' ) ); ?></p>
@@ -313,6 +330,36 @@ class Clinic_Platform_Professionals {
 					$clean_dates = array_values( array_unique( $clean_dates ) );
 					sort( $clean_dates );
 					update_post_meta( $post_id, self::META_UNAVAILABLE_DATES, $clean_dates );
+				}
+			}
+		}
+
+		if ( isset( $_POST['clinic_professional_unavailable_slots'] ) && is_string( $_POST['clinic_professional_unavailable_slots'] ) ) {
+			$raw_slots = trim( wp_unslash( $_POST['clinic_professional_unavailable_slots'] ) );
+			if ( '' === $raw_slots ) {
+				delete_post_meta( $post_id, self::META_UNAVAILABLE_SLOTS );
+			} else {
+				$lines = preg_split( '/[\\r\\n]+/', $raw_slots );
+				$clean_slots = array();
+				$all_slots_valid = ! empty( $lines );
+				foreach ( $lines as $line ) {
+					$parts = array_map( 'trim', explode( ',', sanitize_text_field( $line ) ) );
+					if ( 3 !== count( $parts ) || ! preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $parts[0], $date_parts ) || ! checkdate( (int) $date_parts[2], (int) $date_parts[3], (int) $date_parts[1] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $parts[1] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $parts[2] ) || $parts[1] >= $parts[2] ) {
+						$all_slots_valid = false;
+						break;
+					}
+					$clean_slots[] = array( 'date' => $parts[0], 'start' => $parts[1], 'end' => $parts[2] );
+				}
+				if ( $all_slots_valid && ! empty( $clean_slots ) ) {
+					$unique_slots = array();
+					foreach ( $clean_slots as $slot ) {
+						$unique_slots[ $slot['date'] . '|' . $slot['start'] . '|' . $slot['end'] ] = $slot;
+					}
+					$clean_slots = array_values( $unique_slots );
+					usort( $clean_slots, function( $a, $b ) {
+						return strcmp( $a['date'] . ' ' . $a['start'], $b['date'] . ' ' . $b['start'] );
+					} );
+					update_post_meta( $post_id, self::META_UNAVAILABLE_SLOTS, $clean_slots );
 				}
 			}
 		}
