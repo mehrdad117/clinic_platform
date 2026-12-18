@@ -395,4 +395,17 @@ clinic_platform_assert(
 	'Only active appointments are restricted to configured professional working hours; legacy profiles remain compatible.'
 );
 
+clinic_platform_assert(
+	false !== strpos( $professionals, 'META_UNAVAILABLE_DATES' )
+		&& false !== strpos( $professionals, 'checkdate(' )
+		&& false !== strpos( $professionals, 'clinic_professional_unavailable_dates' ),
+	'Professional time-off dates are validated before replacing saved dates.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'is_unavailable_date' )
+		&& false !== strpos( $appointments, 'marked unavailable on this date' )
+		&& false !== strpos( $appointments, 'META_UNAVAILABLE_DATES' ),
+'Active appointments are blocked on configured professional leave dates.'
+);
+
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
