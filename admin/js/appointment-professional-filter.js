@@ -67,7 +67,11 @@
 
 		var current = professionalSelect.options[professionalSelect.selectedIndex];
 		var currentInvalid = current && current.value && !isCompatible(current, requiredIds || [], serviceHasError);
-		if (!requiredIds || serviceHasError) {
+		var hasSelectedService = !!(selectedService && selectedService.value);
+		if (!hasSelectedService) {
+			feedback.textContent = feedback.dataset.selectServiceMessage;
+			feedback.hidden = false;
+		} else if (!requiredIds || serviceHasError) {
 			feedback.textContent = serviceHasError
 				? feedback.dataset.errorMessage
 				: feedback.dataset.selectServiceMessage;
