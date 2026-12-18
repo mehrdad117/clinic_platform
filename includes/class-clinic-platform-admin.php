@@ -128,6 +128,19 @@ class Clinic_Platform_Admin {
 			array(),
 			$admin_css_version
 		);
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && isset( $screen->post_type ) && Clinic_Platform_Appointments::POST_TYPE === $screen->post_type ) {
+			$script_file = CLINIC_PLATFORM_PATH . 'admin/js/appointment-professional-filter.js';
+			$script_version = file_exists( $script_file ) ? (string) filemtime( $script_file ) : CLINIC_PLATFORM_VERSION;
+			wp_enqueue_script(
+				'clinic-platform-appointment-professional-filter',
+				CLINIC_PLATFORM_URL . 'admin/js/appointment-professional-filter.js',
+				array(),
+				$script_version,
+				true
+			);
+		}
 	}
 
 	public function render_page() {
