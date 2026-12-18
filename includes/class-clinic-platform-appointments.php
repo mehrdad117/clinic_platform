@@ -386,7 +386,13 @@ class Clinic_Platform_Appointments {
 
 	public function column_content( $column, $post_id ) {
 		if ( 'appt_date' === $column ) {
-			echo esc_html( get_post_meta( $post_id, self::META_DATE, true ) . ' · ' . get_post_meta( $post_id, self::META_TIME, true ) );
+			$date = get_post_meta( $post_id, self::META_DATE, true );
+			$time = get_post_meta( $post_id, self::META_TIME, true );
+			$display = is_string( $date ) && '' !== $date ? $date : '';
+			if ( is_string( $time ) && '' !== $time ) {
+				$display = '' !== $display ? $display . ' · ' . $time : $time;
+			}
+			echo esc_html( '' !== $display ? $display : '—' );
 		} elseif ( 'appt_client' === $column ) {
 			echo esc_html( get_the_title( absint( get_post_meta( $post_id, self::META_CLIENT, true ) ) ) );
 		} elseif ( 'appt_professional' === $column ) {
