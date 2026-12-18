@@ -282,16 +282,18 @@ class Clinic_Platform_Professionals {
 		if ( isset( $_POST['clinic_professional_hours_present'] ) ) {
 			$submitted_hours = isset( $_POST['clinic_professional_hours'] ) && is_array( $_POST['clinic_professional_hours'] ) ? wp_unslash( $_POST['clinic_professional_hours'] ) : array();
 			$clean_hours = array();
+			$has_enabled_day = false;
 			foreach ( range( 0, 6 ) as $day ) {
 				if ( ! isset( $submitted_hours[ $day ] ) || ! is_array( $submitted_hours[ $day ] ) || empty( $submitted_hours[ $day ]['enabled'] ) ) { continue; }
+				$has_enabled_day = true;
 				$day_data = $submitted_hours[ $day ];
 				$start = isset( $day_data['start'] ) && is_string( $day_data['start'] ) ? sanitize_text_field( $day_data['start'] ) : '';
 				$end = isset( $day_data['end'] ) && is_string( $day_data['end'] ) ? sanitize_text_field( $day_data['end'] ) : '';
 				if ( ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $start ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $end ) || $start >= $end ) { continue; }
 				$clean_hours[ $day ] = array( 'start' => $start, 'end' => $end );
 			}
-			if ( empty( $clean_hours ) ) { delete_post_meta( $post_id, self::META_WORKING_HOURS ); }
-			else { update_post_meta( $post_id, self::META_WORKING_HOURS, $clean_hours ); }
+			if ( ! $has_enabled_day ) { delete_post_meta( $post_id, self::META_WORKING_HOURS ); }
+			elseif ( ! empty( $clean_hours ) ) { update_post_meta( $post_id, self::META_WORKING_HOURS, $clean_hours ); }
 		}
 	}
 
