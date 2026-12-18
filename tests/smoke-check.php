@@ -306,6 +306,23 @@ clinic_platform_assert(
 	'Appointment scheduling checks overlapping client/professional bookings using the site timezone.'
 );
 clinic_platform_assert(
+	false !== strpos( $appointments, 'SPECIALTY_TAXONOMY' )
+		&& false !== strpos( $appointments, 'array_intersect( $service_specialties, $professional_specialties )' )
+		&& false !== strpos( $appointments, 'not assigned to a specialty required by this service' ),
+	'Appointment validation rejects professionals whose assigned specialties do not match a classified service.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'is_wp_error( $professional_modes )' )
+		&& false !== strpos( $appointments, 'Delivery-mode compatibility could not be verified' ),
+	'Appointment validation fails safely when delivery-mode taxonomy lookup fails.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, '$mode_terms = array();' )
+		&& false !== strpos( $appointments, 'is_wp_error( $service_mode_ids )' ),
+	'Appointment editor does not offer unverified delivery modes after a taxonomy lookup error.'
+);
+
+clinic_platform_assert(
 	false !== strpos( $appointments, 'Clinic_Platform_Clients::POST_TYPE' )
 		&& false !== strpos( $appointments, 'Clinic_Platform_Professionals::POST_TYPE' )
 		&& false !== strpos( $appointments, 'Clinic_Platform_Service_Catalog::POST_TYPE' ),
