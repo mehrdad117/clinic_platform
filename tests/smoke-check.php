@@ -408,4 +408,29 @@ clinic_platform_assert(
 'Active appointments are blocked on configured professional leave dates.'
 );
 
+clinic_platform_assert(
+	false !== strpos( $professionals, 'META_UNAVAILABLE_SLOTS' )
+		&& false !== strpos( $professionals, 'clinic_professional_unavailable_slots' )
+		&& false !== strpos( $professionals, 'YYYY-MM-DD,HH:MM,HH:MM' ),
+	'Professional profiles expose date-specific partial-day unavailability entries.'
+);
+clinic_platform_assert(
+	false !== strpos( $professionals, 'checkdate(' )
+		&& false !== strpos( $professionals, '$parts[1] >= $parts[2]' )
+		&& false !== strpos( $professionals, '$all_slots_valid && ! empty( $clean_slots )' ),
+'Partial-day intervals validate calendar dates and time order, and malformed submissions do not replace saved entries.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'overlaps_unavailable_slot' )
+		&& false !== strpos( $appointments, '$appointment_start < $slot_end && $appointment_end > $slot_start' )
+		&& false !== strpos( $appointments, 'META_UNAVAILABLE_SLOTS' ),
+'Active appointment validation blocks true interval overlaps while allowing adjacent non-overlapping boundaries.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'is_unavailable_date' )
+		&& false !== strpos( $appointments, 'overlaps_unavailable_slot' )
+		&& false !== strpos( $appointments, 'in_array( $status, array( \'pending\', \'confirmed\' ), true )' ),
+'Partial-day restrictions complement full-day leave and apply only to pending or confirmed appointments.'
+);
+
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
