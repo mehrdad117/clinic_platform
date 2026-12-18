@@ -875,3 +875,164 @@ body.clinic-service-admin .tablenav .tablenav-pages span.current { border-color:
 	body.clinic-service-admin #poststuff #post-body.columns-2 { margin-inline-end: 0; }
 	body.clinic-service-admin #postbox-container-1 { width: 100%; }
 }
+
+
+/* Service classification taxonomies: focused term-management workspace. */
+body.clinic-service-admin.taxonomy-clinic_service_specialty #wpbody-content > .wrap,
+body.clinic-service-admin.taxonomy-clinic_service_condition #wpbody-content > .wrap,
+body.clinic-service-admin.taxonomy-clinic_service_intervention #wpbody-content > .wrap,
+body.clinic-service-admin.taxonomy-clinic_service_mode #wpbody-content > .wrap {
+	max-width: 1480px;
+	margin: 26px 26px 42px 0;
+	color: #20383b;
+}
+body.clinic-service-admin .cp-service-taxonomy-intro {
+	margin: 0 0 19px !important;
+	padding: 15px 19px !important;
+	border: 1px solid #dce9e5 !important;
+	border-inline-start: 4px solid #287d78 !important;
+	border-radius: 10px !important;
+	background: #f7fbf9 !important;
+	box-shadow: 0 3px 12px rgba(30,65,63,.03) !important;
+}
+body.clinic-service-admin .cp-service-taxonomy-intro:before { display: none; }
+body.clinic-service-admin .cp-service-taxonomy-intro strong {
+	display: block;
+	margin-bottom: 4px;
+	color: #245e5a;
+	font-size: 13px;
+	font-weight: 750;
+}
+body.clinic-service-admin .cp-service-taxonomy-intro p {
+	margin: 0;
+	color: #637b7b;
+	font-size: 12px;
+	line-height: 1.8;
+}
+body.clinic-service-admin.taxonomy-clinic_service_specialty #col-container,
+body.clinic-service-admin.taxonomy-clinic_service_condition #col-container,
+body.clinic-service-admin.taxonomy-clinic_service_intervention #col-container,
+body.clinic-service-admin.taxonomy-clinic_service_mode #col-container {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	margin-top: 16px;
+}
+body.clinic-service-admin.taxonomy-clinic_service_specialty #col-left,
+body.clinic-service-admin.taxonomy-clinic_service_condition #col-left,
+body.clinic-service-admin.taxonomy-clinic_service_intervention #col-left,
+body.clinic-service-admin.taxonomy-clinic_service_mode #col-left {
+	float: none;
+	flex: 0 0 330px;
+	width: 330px;
+	padding: 0;
+}
+body.clinic-service-admin.taxonomy-clinic_service_specialty #col-right,
+body.clinic-service-admin.taxonomy-clinic_service_condition #col-right,
+body.clinic-service-admin.taxonomy-clinic_service_intervention #col-right,
+body.clinic-service-admin.taxonomy-clinic_service_mode #col-right {
+	float: none;
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+}
+body.clinic-service-admin #col-left > .col-wrap,
+body.clinic-service-admin #col-right > .col-wrap {
+	padding: 19px;
+	border: 1px solid #e1eae7;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 18px rgba(30,65,63,.035);
+}
+body.clinic-service-admin #col-left h2,
+body.clinic-service-admin #col-right h2 {
+	margin: 0 0 14px;
+	color: #294d4e;
+	font-size: 15px;
+	font-weight: 750;
+}
+body.clinic-service-admin #col-left .form-field { margin: 0 0 16px; padding: 0; }
+body.clinic-service-admin #col-left label {
+	display: block;
+	margin-bottom: 6px;
+	color: #52696b;
+	font-size: 12px;
+	font-weight: 650;
+}
+body.clinic-service-admin #col-left input[type="text"],
+body.clinic-service-admin #col-left textarea {
+	width: 100%;
+	max-width: none;
+	min-height: 39px;
+	padding: 8px 10px;
+	border: 1px solid #dce6e3;
+	border-radius: 7px;
+	background: #fff;
+	box-shadow: none;
+}
+body.clinic-service-admin #col-left textarea { min-height: 90px; }
+body.clinic-service-admin #col-left input:focus,
+body.clinic-service-admin #col-left textarea:focus {
+	border-color: #287d78;
+	box-shadow: 0 0 0 1px #287d78;
+	outline: none;
+}
+body.clinic-service-admin #col-left .submit {
+	margin: 8px 0 0;
+	padding: 0;
+}
+body.clinic-service-admin #col-left .submit .button-primary {
+	min-height: 39px;
+	padding: 0 16px;
+	border-color: #287d78;
+	border-radius: 7px;
+	background: #287d78;
+	font-weight: 700;
+}
+body.clinic-service-admin #col-right .wp-list-table {
+	border: 1px solid #e1eae7;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+}
+body.clinic-service-admin #col-right .wp-list-table thead th {
+	padding-top: 12px;
+	padding-bottom: 12px;
+	background: #f7faf9;
+	color: #52696b;
+	font-size: 11px;
+	font-weight: 750;
+}
+body.clinic-service-admin #col-right .wp-list-table tbody td {
+	padding-top: 13px;
+	padding-bottom: 13px;
+	border-bottom-color: #edf2f0;
+	color: #40585a;
+	font-size: 12px;
+	vertical-align: middle;
+}
+body.clinic-service-admin #col-right .wp-list-table .row-title {
+	color: #254c4c;
+	font-weight: 700;
+	text-decoration: none;
+}
+body.clinic-service-admin #col-right .wp-list-table tr:hover td { background: #fbfdfc; }
+body.clinic-service-admin #col-right .search-box input[type="search"] {
+	min-height: 38px;
+	padding: 0 11px;
+	border: 1px solid #dce6e3;
+	border-radius: 7px;
+	box-shadow: none;
+}
+@media (max-width: 960px) {
+	body.clinic-service-admin.taxonomy-clinic_service_specialty #col-container,
+	body.clinic-service-admin.taxonomy-clinic_service_condition #col-container,
+	body.clinic-service-admin.taxonomy-clinic_service_intervention #col-container,
+	body.clinic-service-admin.taxonomy-clinic_service_mode #col-container { display: block; }
+	body.clinic-service-admin.taxonomy-clinic_service_specialty #col-left,
+	body.clinic-service-admin.taxonomy-clinic_service_condition #col-left,
+	body.clinic-service-admin.taxonomy-clinic_service_intervention #col-left,
+	body.clinic-service-admin.taxonomy-clinic_service_mode #col-left { width: auto; margin-bottom: 18px; }
+	body.clinic-service-admin #col-left > .col-wrap,
+	body.clinic-service-admin #col-right > .col-wrap { padding: 15px; }
+}
