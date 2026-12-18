@@ -343,6 +343,7 @@ class Clinic_Platform_Professionals {
 				$clean_slots = array();
 				$all_slots_valid = ! empty( $lines );
 				foreach ( $lines as $line ) {
+					if ( '' === trim( $line ) ) { continue; }
 					$parts = array_map( 'trim', explode( ',', sanitize_text_field( $line ) ) );
 					if ( 3 !== count( $parts ) || ! preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $parts[0], $date_parts ) || ! checkdate( (int) $date_parts[2], (int) $date_parts[3], (int) $date_parts[1] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $parts[1] ) || ! preg_match( '/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $parts[2] ) || $parts[1] >= $parts[2] ) {
 						$all_slots_valid = false;
