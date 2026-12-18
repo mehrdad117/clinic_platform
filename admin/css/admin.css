@@ -707,7 +707,7 @@ body.clinic-appointment-admin select:focus {
 	body.clinic-appointment-admin .tablenav .actions { flex-wrap: wrap; }
 	body.clinic-appointment-admin .search-box { float: none; margin: 10px 0; }
 	body.clinic-appointment-admin .search-box input[type="search"] { min-width: 0; width: min(100%, 260px); }
-	body.clinic-appointment-admin .clinic-appointment-admin .wp-list-table { min-width: 850px; }
+	body.clinic-appointment-admin .wp-list-table { min-width: 850px; }
 	body.clinic-appointment-admin .cp-appointment-form__grid { grid-template-columns: 1fr; }
 	body.clinic-appointment-admin .cp-appointment-field--wide { grid-column: auto; }
 	body.clinic-appointment-admin .cp-appointment-form__reference { align-items: flex-start; flex-direction: column; }
