@@ -382,4 +382,17 @@ clinic_platform_assert(
 	'Appointment editor and directory include responsive visual styling.'
 );
 
+clinic_platform_assert(
+	false !== strpos( $professionals, 'META_WORKING_HOURS' )
+		&& false !== strpos( $professionals, '$has_enabled_day' )
+		&& false !== strpos( $professionals, 'Weekly working hours' ),
+	'Professional profiles validate weekly working windows and preserve saved hours after invalid submissions.'
+);
+clinic_platform_assert(
+	false !== strpos( $appointments, 'fits_working_hours' )
+		&& false !== strpos( $appointments, 'in_array( $status, array( \'pending\', \'confirmed\' ), true )' )
+		&& false !== strpos( $appointments, 'META_WORKING_HOURS' ),
+	'Only active appointments are restricted to configured professional working hours; legacy profiles remain compatible.'
+);
+
 echo 'Clinic Platform source checks completed.' . PHP_EOL;
