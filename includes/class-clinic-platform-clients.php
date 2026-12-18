@@ -65,10 +65,11 @@ class Clinic_Platform_Clients {
 			'not_found_in_trash' => $this->copy( 'No clients found in Trash.', 'مراجعی در زباله‌دان نیست.' ),
 		);
 
+		// Keep WordPress meta-capabilities (edit_post, read_post, delete_post)
+		// distinct from primitive capabilities. Mapping a meta-capability to
+		// manage_options pollutes the global post-type capability map and can
+		// break unrelated admin screens such as Settings.
 		$capabilities = array(
-			'edit_post'             => Clinic_Platform::CAPABILITY,
-			'read_post'             => Clinic_Platform::CAPABILITY,
-			'delete_post'           => Clinic_Platform::CAPABILITY,
 			'edit_posts'            => Clinic_Platform::CAPABILITY,
 			'edit_others_posts'     => Clinic_Platform::CAPABILITY,
 			'publish_posts'         => Clinic_Platform::CAPABILITY,
